@@ -1,4 +1,6 @@
 // Deterministic, illustrative day-compass values. Reference values only — not verified readings.
+import { nineStarProfile } from "./calendar-traditions";
+import { assessDirections } from "./kyusei-kigaku";
 import { biorhythm, dayElement, dayScore, lifePath, type Element } from "./team-analysis";
 
 export const pad = (n: number) => String(n).padStart(2, "0");
@@ -48,17 +50,9 @@ export function personal(birthDate: string, date: Date) {
 }
 
 export function directionEnergy(birthDate: string, date: Date) {
-  const mine = birthDate ? dayElement(birthDate) : dayElement(localIso(date));
-  const today = dayElement(localIso(date));
-  return directions.map((dir) => {
-    const e = dirElement[dir];
-    let score = 55;
-    if (gen[e] === mine) score += 25;
-    if (e === mine) score += 10;
-    if (gen[today] === e) score += 8;
-    if (ctl[e] === mine) score -= 22;
-    return { dir, element: e, score: Math.max(10, Math.min(98, score)) };
-  });
+  const natal = nineStarProfile(birthDate);
+  if (natal) return assessDirections(natal,localIso(date),'daily');
+  return directions.map(dir=>({dir,element:dirElement[dir],score:50,stars:[] as number[],hazards:[],rating:'neutral' as const}));
 }
 
 export type Phase = "attack" | "defend" | "newBiz" | "contract";

@@ -4,7 +4,7 @@ import { recipesForElement,recipeCuisine } from './lucky-recipes';
 it('combines known honmei, solar sign, numerology and the selected date',()=>{
  const result=dailyFoodContext(['1990-05-05'],'2026-11-12');
  expect(result.members[0]).toMatchObject({birthDate:'1990-05-05',honmei:1,sunSign:'牡牛座',lifePath:11});
- expect(result.day).toBe('2026-11-12');expect(Object.values(result.dailyBalance).reduce((a,b)=>a+b,0)).toBe(2);
+ expect(result.day).toBe('2026-11-12');expect(Object.values(result.dailyBalance).reduce((a,b)=>a+b,0)).toBe(3);
  expect(dailyFoodContext(['1990-05-05'],'2026-11-13')).not.toEqual(result);
 });
 it('rotates the main across Japanese, Western and Asian cuisine during a month',()=>{

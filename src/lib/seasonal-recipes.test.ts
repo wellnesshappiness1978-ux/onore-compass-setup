@@ -6,7 +6,7 @@ import { seasonOf, rhythmOf, seasonalRecipes } from './seasonal-recipes';
 it('adds 40 seasonal dishes, 8 per course, each with its own photo', () => {
   expect(seasonalRecipes).toHaveLength(40);
   for (const c of COURSE_ORDER) expect(seasonalRecipes.filter(r => r.course === c)).toHaveLength(8);
-  expect(luckyRecipes).toHaveLength(81);
+  expect(luckyRecipes).toHaveLength(89);
   for (const r of seasonalRecipes) { expect(recipeCourse(r.id)).toBe(r.course); expect(RECIPE_IMAGES[r.id]).toBeTruthy(); }
 });
 it('maps months to Japanese seasons', () => {

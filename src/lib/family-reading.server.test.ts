@@ -1,6 +1,6 @@
 import { beforeEach,expect,it,vi } from 'vitest';
 const mocks=vi.hoisted(()=>({call:vi.fn(),adminFrom:vi.fn()}));
-vi.mock('./ai/responses.server',()=>({createResponsesCall:mocks.call}));
+vi.mock('./ai/precision-reading.server',()=>({precisionObject:mocks.call}));
 vi.mock('@/integrations/supabase/client.server',()=>({supabaseAdmin:{from:mocks.adminFrom}}));
 import { familyReadingOperation } from './family-reading.server';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -40,7 +40,7 @@ it('stops on membership lookup errors without generating',async()=>{
 it('only an explicit retry reacquires one failed generation',async()=>{
  const changes:unknown[]=[];
  mocks.adminFrom.mockReturnValue({update:(value:unknown)=>{changes.push(value);const q={eq:vi.fn(()=>q),select:()=>q,maybeSingle:()=>Promise.resolve({data:{status:'pending'},error:null}),then:(resolve:(v:unknown)=>unknown)=>Promise.resolve({error:null}).then(resolve)};return q;}});
- mocks.call.mockReturnValue({result:{output:Promise.resolve(six)}});
+ mocks.call.mockResolvedValue(six);
  const result=await familyReadingOperation(context({status:'failed',result:null,error:'offline'}),input,true,true);
  expect(result?.status).toBe('complete');expect(mocks.call).toHaveBeenCalledTimes(1);
  expect(changes).toEqual([expect.objectContaining({status:'pending',error:null}),expect.objectContaining({status:'complete'})]);
@@ -53,7 +53,7 @@ it('a competing unique lock never starts another AI request',async()=>{
 it('generates exactly once and saves all six fields together',async()=>{
  const updates:unknown[]=[];
  mocks.adminFrom.mockReturnValue({insert:vi.fn().mockResolvedValue({error:null}),update:(value:unknown)=>{updates.push(value);const q={eq:()=>q,then:(resolve:(v:unknown)=>unknown)=>Promise.resolve({error:null}).then(resolve)};return q;}});
- mocks.call.mockReturnValue({result:{output:Promise.resolve(six)}});
+ mocks.call.mockResolvedValue(six);
  const result=await familyReadingOperation(context(null),input,true);
  expect(mocks.call).toHaveBeenCalledTimes(1);expect(result?.result).toEqual(six);
  expect(updates).toEqual([expect.objectContaining({status:'complete',result:six})]);

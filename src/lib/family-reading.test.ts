@@ -7,5 +7,5 @@ it('requires both new planning narratives before a six-feature result can comple
 });
 it('versions the saved identity so old consultation/color prose cannot masquerade as new planning',()=>{
  expect(familyFingerprint({day:'2026-10-26'})).not.toEqual(JSON.stringify(['family-v1',{day:'2026-10-26'}]));
- expect(familyFingerprint({day:'2026-10-26'})).toEqual(JSON.stringify(['family-v2-planning',{day:'2026-10-26'}]));
+ expect(familyFingerprint({day:'2026-10-26'})).toEqual(JSON.stringify(['family-v3-precision',{day:'2026-10-26'}]));
 });

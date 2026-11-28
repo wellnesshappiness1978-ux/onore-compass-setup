@@ -8,7 +8,7 @@ it('daily foods are main, soup, drink, side, dessert in that order for every ele
 it('savory pumpkin stew stays a side and never enters the dessert catalogue', () => {
   expect(recipeCourse('pumpkin-sweetpotato')).toBe('side');
   const desserts = courseCandidates('dessert', 'earth');
-  expect(desserts).toHaveLength(14);
+  expect(desserts).toHaveLength(15);
   expect(desserts.every(isSweetDessert)).toBe(true);
   expect(desserts.map(r => r.id)).not.toContain('pumpkin-sweetpotato');
 });

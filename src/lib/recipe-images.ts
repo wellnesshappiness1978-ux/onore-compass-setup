@@ -1,3 +1,11 @@
+import globalDish0 from "@/assets/recipe-italian-tomato-chicken.jpg.asset.json";
+import globalDish1 from "@/assets/recipe-chicken-cabbage-miso.jpg.asset.json";
+import globalDish2 from "@/assets/recipe-lentil-tomato-curry.jpg.asset.json";
+import globalDish3 from "@/assets/recipe-ginger-pork-broccoli.jpg.asset.json";
+import globalDish4 from "@/assets/recipe-whitebean-minestrone.jpg.asset.json";
+import globalDish5 from "@/assets/recipe-tofu-ginger-soup.jpg.asset.json";
+import globalDish6 from "@/assets/recipe-kimchi-tofu-salad.jpg.asset.json";
+import globalDish7 from "@/assets/recipe-cocoa-banana-yogurt.jpg.asset.json";
 import dish0 from "@/assets/dish-spinach-tuna.jpg";
 import dish1 from "@/assets/dish-komatsuna-miso.jpg";
 import dish2 from "@/assets/dish-lemon-chicken.jpg";
@@ -163,5 +171,13 @@ export const RECIPE_IMAGES: Record<string, string> = {
   "pear-compote": dish78,
   "shiratama-zenzai": dish79,
   "yuzu-kanten": dish80,
+  "italian-tomato-chicken": globalDish0.url,
+  "chicken-cabbage-miso": globalDish1.url,
+  "lentil-tomato-curry": globalDish2.url,
+  "ginger-pork-broccoli": globalDish3.url,
+  "whitebean-minestrone": globalDish4.url,
+  "tofu-ginger-soup": globalDish5.url,
+  "kimchi-tofu-salad": globalDish6.url,
+  "cocoa-banana-yogurt": globalDish7.url,
 };
 export const recipeImage = (id: string | undefined) => id ? RECIPE_IMAGES[id] : undefined;

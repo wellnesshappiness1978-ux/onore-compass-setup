@@ -1,5 +1,11 @@
 # Roadmap
 
+## Precision calendar, directions and daily recipes (2026-11-28)
+- [x] Full Four Pillars with hidden stems, interactions, void and qualified structural strength; 60 sourced titles/group/behavior/time/MOON subgroups and original birth-pillar projections, unknown hour unset (not licensed four-animal psychology).
+- [x] Shared exact JST jie boundaries, corrected March onward monthly inputs, natal day star and three boards; requested scale policy, seven hazards, mutual-element best directions and 370-day next-date search. Solstice/210-day leap schedule independently checked against 81 published switches and 14,580 days (2000–2039); other years/schools not independently certified.
+- [x] High-reasoning Gemini SDK for personal/quick/Today/consultation/compatibility/Family/team diagnostic calls; preserve schemas, progressive fields, explicit-only replay and successful-answer accounting. Final specificity check strengthens vague-output rejection instructions without claiming guaranteed accuracy.
+- [x] Eight ID-bound new recipe photos expand 81→89 menus; dated day-star/stem/term context, adjacent-day disjoint rotation, canonical two-serving quantities/three safe stages/seasoning mix/quick alternative. 576 tests passed, automatic build OK; signed-in 390px direction scale/boards without overflow/errors and real quick Gemini generation (26 partials) checked. Fresh full/Today/consultation/Family generation and actual mobile devices not completely verified; no publication performed.
+
 ## Cross-screen iOS/input/purchase consistency sweep (2026-11-24)
 - [x] Read LP/try/purchase/help/support/thread/legal pages, onboarding/profile, birthplace/parents/siblings, compatibility/group/relationship inputs, consultation/support composers, fullscreen artwork and upgrade/portal entry points. Inputs use one native change path; both composers share IME protection. Unused carousel/alert/sidebar variants were inspected but not altered.
 - [x] Fix initial account button, standalone page insets and independent art fullscreen; replace remaining Settings and compatibility upgrade preparation dialogs with public purchase links. Billing handlers/owner checks, effective_membership_plan/invitation SQL and push job were read and left unchanged; no settled payments, permissions, settings or stored samples changed.

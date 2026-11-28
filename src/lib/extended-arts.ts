@@ -1,6 +1,7 @@
 // Extended divination arts computed deterministically from birth data.
 // Pure: same input -> same output. Traditional reference models, never verified facts.
 import * as A from "astronomy-engine";
+import { solarCalendar } from "./solar-calendar";
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
@@ -56,9 +57,10 @@ export type ExtendedArts = {
 
 export function computeExtendedArts(birthDate: string, birthTime = "", birthTimeUnknown = true): ExtendedArts | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDate);
-  if (!m) return null;
+  const calendar=solarCalendar(birthDate,birthTime,birthTimeUnknown);
+  if (!m || !calendar) return null;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  const hasTime = !birthTimeUnknown && /^\d{1,2}:\d{2}/.test(birthTime);
+  const hasTime = calendar.hasTime;
   const [hh, mm] = hasTime ? (birthTime.split(":").map(Number) as [number, number]) : [12, 0];
   const when = new Date(Date.UTC(y, mo - 1, d, hh - 9, mm)); // JST
   if (Number.isNaN(when.getTime())) return null;
@@ -67,9 +69,9 @@ export function computeExtendedArts(birthDate: string, birthTime = "", birthTime
   // Shared solar longitude / pillars math (mirrors core-layers conventions)
   const sunLon = A.SunPosition(time).elon;
   const moonLon = A.EclipticGeoMoon(time).lon;
-  const pillarYear = y - (mo <= 2 && sunLon < 315 && sunLon > 270 ? 1 : 0);
+  const pillarYear = calendar.solarYear;
   const yearIdx = mod(pillarYear - 4, 60);
-  const monthOrd = Math.floor(mod(sunLon - 315, 360) / 30); // 0 = 寅月
+  const monthOrd = calendar.solarMonth - 1; // 0 = 寅月
   const monthBranch = mod(monthOrd + 2, 12);
   const monthStem = mod((yearIdx % 5) * 2 + 2 + monthOrd, 10);
   const dayIdx = mod(Math.floor((Date.UTC(y, mo - 1, d) - Date.UTC(1900, 0, 1)) / 86400000) + 10, 60);

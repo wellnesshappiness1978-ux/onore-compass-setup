@@ -9,6 +9,7 @@ import { approachStatuses } from "../trait-reading";
 import { parseSiblingComposition } from "../sibling-order";
 import { computeExtendedArts, extendedArtsPrompt } from "../extended-arts";
 import { artPrinciplesPrompt } from "../art-overview-copy";
+import { assessDirections, nineStarBoards } from "../kyusei-kigaku";
 import { deeperEssenceContext } from '../deeper-essence';
 
 type Input = CoreInput & {
@@ -63,7 +64,9 @@ export function consultationContext(profile: Input, day: string) {
     today: {
       day,
       rhythm: biorhythm(profile.birthDate, day),
-      directions: directionEnergy(profile.birthDate, date),
+      directions: nineStars ? assessDirections(nineStars,day) : directionEnergy(profile.birthDate,date),
+      directionScales: nineStars ? {daily:assessDirections(nineStars,day,"daily"),travel:assessDirections(nineStars,day,"travel"),relocation:assessDirections(nineStars,day,"relocation")} : null,
+      boards: nineStarBoards(day),
     },
     colorNote: colors?.parentInfluence
       ? `バースカラーはご両親（${colors.parentInfluence === "both" ? "父・母" : colors.parentInfluence === "father" ? "父" : "母"}）の生年月日・出生地を掛け合わせて精緻化済み。ファミリーの波動の共鳴として時折自然に言及してよいが、遺伝や科学的測定の主張はしない`

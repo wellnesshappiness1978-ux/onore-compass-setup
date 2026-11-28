@@ -1,4 +1,4 @@
-import { COURSE_ORDER, luckyRecipes, recipeCourse } from './lucky-recipes';
+import { COURSE_ORDER, luckyRecipes, recipeCourse, recipeDetails } from './lucky-recipes';
 import type { Language } from './translations';
 
 /** Unknown or repeated identities fail closed, never borrow a photo from another recipe; slots follow the course order. */
@@ -12,4 +12,17 @@ export function validateRecipeIdentities<T extends { recipeId?: string | undefin
     if (!recipe) throw new Error('Unknown recipe identity');
     return { ...food, name: recipe.names[language] };
   });
+}
+
+/** AI owns personalized rationale, never changes the photographed recipe or serving quantities. */
+export function canonicalRecipeDetails<T extends {recipeId?:string|undefined;name:string;why:string;ingredients:{item:string;amount:string}[];seasonings:{item:string;amount:string}[];steps:{text:string;tip:string}[]}>(foods:T[],language:Language):T[] {
+ return foods.map(food=>{
+  const recipe=luckyRecipes.find(r=>r.id===food.recipeId);if(!recipe)throw new Error('Unknown recipe identity');
+  const details=recipeDetails(recipe,language);
+  const ingredients=details.ingredients.map(line=>{const [item='',amount='']=line.split(' · ');return {item,amount};});
+  const tip=food.steps.at(-1)?.tip ?? '';
+  return {...food,name:details.name,ingredients,seasonings:[],
+   why:food.why.includes(details.quickChoice)?food.why:`${food.why}\n\n${details.quickChoice}`,
+   steps:details.steps.map((text,i)=>({text,tip:i===2?tip:''}))};
+ });
 }

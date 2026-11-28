@@ -4,7 +4,10 @@ import * as A from "astronomy-engine";
 import { reduceNumerology } from "@/lib/birth-colors";
 import { resolveBirthplace } from "@/lib/birthplace";
 import { branchInfo, signInfo } from "@/lib/zodiac-signs";
-import { getFiveElements } from "./five-elements";
+import { getFiveElements, animalCharacter } from "./five-elements";
+import { solarCalendar } from "../solar-calendar";
+import { pillarDetail } from "../pillar-details";
+import { animalAxes } from "../animal-reference";
 
 export type CoreInput = { nameKanji: string; nameRomaji: string; birthDate: string; birthTime: string; birthTimeUnknown: boolean; bloodType: string; birthPlace?: string; birthCity?: string };
 
@@ -18,7 +21,6 @@ const STAGES = ["長生", "沐浴", "冠帯", "建禄", "帝旺", "衰", "病", 
 const CHOSEI = [11, 6, 2, 9, 2, 9, 5, 0, 8, 3];
 const TSUHEN = [["比肩", "劫財"], ["食神", "傷官"], ["偏財", "正財"], ["偏官", "正官"], ["偏印", "印綬"]];
 const PLANETS: [string, A.Body][] = [["水星", A.Body.Mercury], ["金星", A.Body.Venus], ["火星", A.Body.Mars], ["木星", A.Body.Jupiter], ["土星", A.Body.Saturn], ["天王星", A.Body.Uranus], ["海王星", A.Body.Neptune], ["冥王星", A.Body.Pluto]];
-const ANIMAL_GROUP: Record<string, string> = { 狼: "EARTH・目標指向型", 猿: "EARTH・目標指向型", 虎: "EARTH・目標指向型", コアラ: "EARTH・目標指向型", こじか: "MOON・状況対応型", 黒ひょう: "MOON・状況対応型", たぬき: "MOON・状況対応型", ひつじ: "MOON・状況対応型", チータ: "SUN・状況対応型", ライオン: "SUN・状況対応型", ゾウ: "SUN・状況対応型", ペガサス: "SUN・状況対応型" };
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 const sign = (lon: number) => SIGNS[Math.floor(mod(lon, 360) / 30)]!;
@@ -28,9 +30,10 @@ const letter = (c: string) => ((c.charCodeAt(0) - 65) % 9) + 1;
 
 export function computeCoreLayers(p: CoreInput, now = new Date()) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.birthDate);
-  if (!m) return null;
+  const calendar = solarCalendar(p.birthDate,p.birthTime,p.birthTimeUnknown);
+  if (!m || !calendar) return null;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  const hasTime = !p.birthTimeUnknown && /^\d{1,2}:\d{2}/.test(p.birthTime);
+  const hasTime = calendar.hasTime;
   const [hh, mm] = hasTime ? p.birthTime.split(":").map(Number) as [number, number] : [12, 0];
   const when = new Date(Date.UTC(y, mo - 1, d, hh - 9, mm)); // JST
   const time = A.MakeTime(when);
@@ -52,9 +55,9 @@ export function computeCoreLayers(p: CoreInput, now = new Date()) {
   void moonSignNoon;
 
   // Four pillars (year by 立春 = 315°, month by 節入り every 30°)
-  const pillarYear = y - (mo <= 2 && (sunLon < 315 && sunLon > 270) ? 1 : 0);
+  const pillarYear = calendar.solarYear;
   const yearIdx = mod(pillarYear - 4, 60);
-  const monthOrd = Math.floor(mod(sunLon - 315, 360) / 30); // 0 = 寅月
+  const monthOrd = calendar.solarMonth - 1; // 0 = 寅月
   const monthBranch = mod(monthOrd + 2, 12);
   const monthStem = mod((yearIdx % 5) * 2 + 2 + monthOrd, 10);
   const dayIdx = mod(Math.floor((Date.UTC(y, mo - 1, d) - Date.UTC(1900, 0, 1)) / 86400000) + 10, 60);
@@ -69,8 +72,10 @@ export function computeCoreLayers(p: CoreInput, now = new Date()) {
   ];
   const balance = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 } as Record<(typeof EL)[number], number>;
   for (const pl of pillars) { balance[EL[Math.floor(pl.stem / 2)]!]++; balance[EL[BRANCH_EL[pl.branch]!]!]++; }
+  const detail = pillarDetail(pillars,dayIdx);
   const shichu = {
-    pillars: pillars.map(pl => ({ label: pl.label, kanshi: STEMS[pl.stem]! + BRANCHES[pl.branch]!, tsuhen: pl.label === "日柱" ? "日干（本人）" : tsuhen(dayStem, pl.stem), stage: stage(dayStem, pl.branch) })),
+    interactions: detail.interactions, voidBranches: detail.voidBranches, strength: detail.strength, convention: detail.convention, termUncertain: calendar.termUncertain,
+    pillars: pillars.map((pl,i) => ({ label: pl.label, hiddenStems: detail.details[i]?.hiddenStems ?? [], kanshi: STEMS[pl.stem]! + BRANCHES[pl.branch]!, tsuhen: pl.label === "日柱" ? "日干（本人）" : tsuhen(dayStem, pl.stem), stage: stage(dayStem, pl.branch) })),
     dayMaster: `${STEMS[dayStem]}（${EL[Math.floor(dayStem / 2)]}の${dayStem % 2 ? "陰" : "陽"}）`,
     dayElement: EL[Math.floor(dayStem / 2)]!,
     balance, missing: EL.filter(k => balance[k] === 0), dominant: EL.reduce((a, k) => (balance[k] > balance[a] ? k : a), "木" as (typeof EL)[number]),
@@ -90,15 +95,16 @@ export function computeCoreLayers(p: CoreInput, now = new Date()) {
 
   // Name grid + animal (existing tables)
   const five = getFiveElements(p);
-  const animalName = five.animal?.split("（")[0] ?? null;
-  // Original reference model: offsets in the published 60-day sequence. These are
-  // not the licensed surface/hope/hidden animal classifications.
-  const referenceAnimals = five.animalNumber ? {
-    surface: getFiveElements({ ...p, birthDate: new Date(Date.UTC(y, mo - 1, d + 1)).toISOString().slice(0, 10) }).animal,
-    hope: getFiveElements({ ...p, birthDate: new Date(Date.UTC(y, mo - 1, d + 2)).toISOString().slice(0, 10) }).animal,
-    hidden: getFiveElements({ ...p, birthDate: new Date(Date.UTC(y, mo - 1, d + 3)).toISOString().slice(0, 10) }).animal,
-  } : null;
-  const animal = { core: five.animal, group: animalName ? ANIMAL_GROUP[animalName] ?? null : null, referenceAnimals };
+  const animalName = five.animalFamily;
+  // Birth-pillar projections requested for this app, not licensed four-animal psychology.
+  const referenceAnimals = {
+    surface: animalCharacter(mod(monthStem + 10 * mod((monthBranch-monthStem)/2,6),60)+1),
+    hope: animalCharacter(yearIdx+1),
+    hidden: hourStem !== null && hourBranch !== null ? animalCharacter(mod(hourStem+10*mod((hourBranch-hourStem)/2,6),60)+1) : null,
+  };
+  const axes = animalName ? animalAxes(animalName) : null;
+  const animal = { core: five.animal, axes, characterNumber: five.animalNumber, group: axes ? `${axes.group}${axes.moonSubgroup ? `（${axes.moonSubgroup}分類・出生月相ではない）` : ''}・${axes.behaviorAxis}・${axes.timeAxis}` : null, referenceAnimals,
+    layerModel: "本質=日柱、表面=月柱、希望=年柱、隠れ=時柱の60分類投影（アプリ独自モデル）。出生時刻不明なら隠れは未算出。公式個性心理學の4層分類ではない" };
   const personEl = five.name ? EL[Math.floor(mod(five.name.person - 1, 10) / 2)]! : null;
 
   // Cross analysis (rules defined by this app)
@@ -128,9 +134,10 @@ export function coreLayersPrompt(c: CoreLayers | null): string {
     `[姓名判断] ${n ? `天格${n.sky}(${n.luck.sky}) 人格${n.person}(${n.luck.person}) 地格${n.earth}(${n.luck.earth}) 外格${n.outer}(${n.luck.outer}) 総格${n.total}(${n.luck.total})` : "未算出（空白区切りの漢字氏名が必要）"}`,
     `[数秘術] ライフパス${c.numerology.lifePath} / ディスティニー${c.numerology.destiny ?? "未算出"} / ソウル${c.numerology.soul ?? "未算出"} / パーソナリティ${c.numerology.personality ?? "未算出"} / ${c.numerology.cyclePhase} / 次の転機 ${c.numerology.turningAge ? `${c.numerology.turningAge}歳（${c.numerology.turningYear}年・ピナクル切替）` : "—"}`,
     `[西洋占星術] 太陽${c.western.sun}（${signInfo(c.western.sun, "ja")?.element}・${signInfo(c.western.sun, "ja")?.quality}・${signInfo(c.western.sun, "ja")?.traits}） 月${c.western.moon}（${signInfo(c.western.moon, "ja")?.element}・${signInfo(c.western.moon, "ja")?.quality}）${c.western.moonUncertain ? "（出生時間不明のため月星座は確定できない）" : ""} ${c.western.planets.map(p => `${p.name}${p.sign}`).join(" ")} / ASC ${c.western.ascendant ? `${c.western.ascendant}（${c.birthplace?.label}の代表座標を使用）` : "出生時刻・日本国内の出生地が揃うと表示"}。星座の象徴（エレメント・宮・シンボルの特性）は、伝統的なたとえとして時折表現に自然に織り込んでよい`,
-    `[四柱推命] ${c.shichu.pillars.map(p => `${p.label}${p.kanshi}(通変星:${p.tsuhen}/十二運:${p.stage})`).join(" ")}${c.hasTime ? "" : " 時柱:未算出"} / 日干${c.shichu.dayMaster} / 五行 ${Object.entries(c.shichu.balance).map(([k, v]) => `${k}${v}`).join(" ")} 最多${c.shichu.dominant} 欠如${c.shichu.missing.join("・") || "なし"}${c.shichu.yearBoundary || c.shichu.monthBoundary ? " ※節入り境界付近" : ""}`,
+    `[四柱推命] ${c.shichu.pillars.map(p => `${p.label}${p.kanshi}(通変星:${p.tsuhen}/十二運:${p.stage}/蔵干:${p.hiddenStems.map(h=>`${h.stem}:${h.tsuhen}`).join("・")})`).join(" ")}${c.hasTime ? "" : " 時柱:未算出"} / 日干${c.shichu.dayMaster} / 五行 ${Object.entries(c.shichu.balance).map(([k, v]) => `${k}${v}`).join(" ")} 最多${c.shichu.dominant} 欠如${c.shichu.missing.join("・") || "なし"}${c.shichu.yearBoundary || c.shichu.monthBoundary ? " ※節入り境界付近" : ""}`,
+    `[命式相互作用] ${JSON.stringify({interactions:c.shichu.interactions,void:c.shichu.voidBranches,strength:c.shichu.strength,convention:c.shichu.convention,termUncertain:c.shichu.termUncertain})}。相互作用は象徴的な対比であり、心理・健康の因果や災難を断定しない`,
     `[東洋占星術・干支] 年生まれの十二支${c.eastern.yearBranch}（${branchInfo(c.eastern.branchIndex, "ja").animal}・${c.eastern.element}・${c.eastern.yinYang}）。特性「${branchInfo(c.eastern.branchIndex, "ja").traits}」。十二支の特性・相性・12年周期の巡りは伝統的な参考として、日々の食や行動の助言に時折自然に活かしてよい（断定や科学的根拠の主張はしない）`,
-    `[動物占い] 本質 ${c.animal.core ?? "未算出"} / ${c.animal.group ?? "—"} / 表面・希望・隠れは独自参考モデル（本質の60日周期をそれぞれ+1日/+2日/+3日ずらした値、公式分類ではない）: ${c.animal.referenceAnimals ? `${c.animal.referenceAnimals.surface} / ${c.animal.referenceAnimals.hope} / ${c.animal.referenceAnimals.hidden}` : "入力不足"}。独自3層を公式の性格判定として扱わない`,
+    `[動物占い] 本質 ${c.animal.core ?? "未算出"} / ${c.animal.group ?? "—"} / 表面 ${c.animal.referenceAnimals.surface} / 希望 ${c.animal.referenceAnimals.hope} / 隠れ ${c.animal.referenceAnimals.hidden ?? "時刻不明・未算出"}。${c.animal.layerModel}。公式の心理判定や私的本音の証明ではなく、柱間の象徴的な対比として使用する`,
     `[クロス解析] ${c.cross.map(x => `${x.pair}: ${x.a} × ${x.b} → ${x.verdict}`).join(" | ")}`,
     `[表の顔] ${c.surface.join("・")} ／ [本音・潜在] ${c.inner.join("・")}`,
   ].join("\n");

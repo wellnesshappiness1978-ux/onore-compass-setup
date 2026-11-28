@@ -1,4 +1,6 @@
 import strokes from "./data/unihan-strokes.json";
+import { animalCharacter } from "../animal-reference";
+export { animalCharacter } from "../animal-reference";
 
 // Unihan kTotalStrokes (Unicode UCD); modern character counts, not school-specific old-form counts.
 // Name grids need a deliberate surname/given-name boundary; never guess it from an unspaced name.
@@ -43,7 +45,8 @@ export function getFiveElements(profile: { nameKanji: string; birthDate: string;
   const eto = valid && !uncertainYear ? branches[((branchYear - 4) % 12 + 12) % 12] + "年" : null;
   // The published year/month table plus day reduces to this 1900-01-01 day-cycle anchor.
   const animalNumber = valid ? (((Math.floor((utc - Date.UTC(1900, 0, 1)) / 86400000) + 10) % 60 + 60) % 60) + 1 : null;
-  const animal = animalNumber ? `${animals[animalNumber - 1]}（60分類 ${animalNumber}番）` : null;
+  const animal = animalNumber ? `${animalCharacter(animalNumber)}（60分類 ${animalNumber}番）` : null;
+  const animalFamily = animalNumber ? animals[animalNumber-1] ?? null : null;
   const blood = ["A", "B", "O", "AB"].includes(profile.bloodType) ? `${profile.bloodType}型` : null;
   const parts = profile.nameKanji.trim().split(/[\s　]+/).filter(Boolean);
   const name = parts.length === 2 && parts.every(part => [...part].every(char => countStroke(char) !== null))
@@ -57,5 +60,5 @@ export function getFiveElements(profile: { nameKanji: string; birthDate: string;
         const luck = { sky: nameLuck(sky), person: nameLuck(person), earth: nameLuck(earth), outer: nameLuck(outer), total: nameLuck(total) };
         return { sky, person, earth, outer, total, luck };
       })() : null;
-  return { name, zodiac, eto, blood, animal, animalNumber, zodiacBoundary: valid && boundaries.some(b => Math.abs(md - b) <= 1), uncertainYear };
+  return { name, zodiac, eto, blood, animal, animalFamily, animalNumber, zodiacBoundary: valid && boundaries.some(b => Math.abs(md - b) <= 1), uncertainYear };
 }

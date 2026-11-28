@@ -1,8 +1,8 @@
 import { goalDirective } from "../goal-guidance";
 import { buildGroupContext } from "@/lib/group-context";
 import { consultationRequestSchema } from "@/lib/consultation-request";
-import { createOpenAI } from "@ai-sdk/openai";
-import { convertToModelMessages, streamText, type UIMessage } from "ai";
+import { precisionText } from "./precision-reading.server";
+import { createUIMessageStream, createUIMessageStreamResponse, type UIMessage } from "ai";
 
 import { consultationContext } from "./consultation-context";
 import { consultationHeadings } from "../consultation-card";
@@ -15,18 +15,8 @@ import { supportiveWritingVoice } from "./writing-voice.ts";
 import { deeperEssencePrompt } from '../deeper-essence';
 import { consultationSettlement, consultationSucceeded } from '../consultation-accounting';
 
-import {
-  createLovableAiGatewayRunIdFetch,
-  getLovableAiGatewayRunId,
-  withLovableAiGatewayRunIdHeader,
-} from "./run-id.server.ts";
 
 export async function handleConsultation(request: Request) {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) {
-    return Response.json({ message: "AI consultation is not configured." }, { status: 401 });
-  }
-
   let body: unknown;
   try {
     body = await request.json();
@@ -117,17 +107,7 @@ export async function handleConsultation(request: Request) {
 ${coreLayersPrompt(computeCoreLayers(ownerProfile))}
 Compare only the available values for both people; missing birth time, birthplace, kana, romanized name and sibling order of the selected person must not be inherited or fabricated.`
     : "";
-  const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(request));
-  const provider = createOpenAI({
-    baseURL: "https://ai.gateway.lovable.dev/v1",
-    apiKey,
-    headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
-    fetch: runIdFetch.fetch,
-  });
-  const result = streamText({
-    maxRetries: 0,
-    model: provider.responses("openai/gpt-6-astra"),
-    instructions: `You are "アゴルメン AI": a warm, caring life consultant who uses the available computed reference layers to support people of every background — homemakers, students, job seekers, parents, workers and business owners alike. Empathize first with the person's feelings and situation (family, school, relationships, work, health of daily life), then offer practical, doable choices. Do not assume the user is a business person; infer their context from the question, and if unclear, keep examples general (home, study, work).
+  const instructions = `You are "アゴルメン AI": a warm, caring life consultant who uses the available computed reference layers to support people of every background — homemakers, students, job seekers, parents, workers and business owners alike. Empathize first with the person's feelings and situation (family, school, relationships, work, health of daily life), then offer practical, doable choices. Do not assume the user is a business person; infer their context from the question, and if unclear, keep examples general (home, study, work).
 ${supportiveWritingVoice}
 ${deeperEssencePrompt}
 Tone: gentle, friendly, encouraging, plain everyday words. Never expose technical divination jargon (天格/地格/人格, 通変星, 命格, 日干, 五行, 十二運, ハウス, アスペクト, 節気 names etc.). Use those values only as internal evidence, then translate them into recognizable patterns in daily decisions, work, study, family and relationships. Never lecture. Reply entirely in language code ${language}; translate headings naturally (keep Japanese headings for ja).
@@ -153,35 +133,20 @@ Rules:
 
 Output exactly FOUR markdown ### headings, in this order and verbatim in the requested language:
 ${consultationHeadings[language].map((heading, i) => `### ${heading}\n${["One warm empathetic sentence plus a compact direct answer to the actual question (around 100 Japanese characters). This must be self-contained as the share-card summary. Do not include names, birth dates, times or places.", "2–3 specific insights linking at least two AVAILABLE birth reference layers. For timing questions integrate today's supplied illustrative rhythm and direction data as symbolic context, not evidence of success or health. Use plain words, not jargon.", "2–3 small concrete options with when + what for today/tomorrow, matched to the actual situation. Name a specific practical tradeoff positively. Never instruct medical treatment or make financial/safety decisions from divination.", "One ready-to-say phrase in quotation marks and one small symbolic action using an available birth color or today's direction where relevant. No guaranteed effects. If the user asks about another person and no comparison data exists, ask one concise clarifying question rather than guessing."][i]}`).join("\n")}
-Keep the four sections concise but useful (roughly 500–800 Japanese characters overall, equivalent depth in other languages). Answer the actual question rather than producing a generic personality report. Never guarantee outcomes, returns, health or lucky timing. For financial, legal, medical, employment or safety decisions add one line that this is reflection, not professional advice. End with one short line that divination content is a reflective reference.`,
-    messages: await convertToModelMessages(messages as UIMessage[]),
-    abortSignal: request.signal,
-    providerOptions: {
-      openai: {
-        forceReasoning: true,
-        reasoningEffort: "medium",
-        reasoningSummary: "auto",
-        store: false,
-        include: ["reasoning.encrypted_content"],
-      },
+Keep the four sections concise but useful (roughly 500–800 Japanese characters overall, equivalent depth in other languages). Answer the actual question rather than producing a generic personality report. Never guarantee outcomes, returns, health or lucky timing. For financial, legal, medical, employment or safety decisions add one line that this is reflection, not professional advice. End with one short line that divination content is a reflective reference.`;
+  const stream=createUIMessageStream({
+    originalMessages:messages as UIMessage[],
+    execute:async({writer})=>{
+      const id=crypto.randomUUID();
+      writer.write({type:'start-step'});writer.write({type:'text-start',id});
+      const history: {role:'user'|'assistant';content:string}[] = (messages as UIMessage[]).map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.parts.filter(p=>p.type==='text').map(p=>p.text ?? '').join('\n')}));
+      for await(const delta of precisionText([{role:'system',content:instructions},...history],request.signal)) writer.write({type:'text-delta',id,delta});
+      writer.write({type:'text-end',id});writer.write({type:'finish-step'});writer.write({type:'finish',finishReason:'stop'});
     },
+    onEnd:async event=>{request.signal.removeEventListener('abort',onAbort);await settle?.(consultationSucceeded(event));},
+    onError:()=>{void settle?.(false).catch(()=>console.error('Consultation error settlement failed'));return consultationTranslations[language].error;},
   });
-
-  return withLovableAiGatewayRunIdHeader(
-    result.toUIMessageStreamResponse({
-      originalMessages: messages as UIMessage[],
-      sendReasoning: true,
-      onEnd: async event => {
-        request.signal.removeEventListener('abort', onAbort);
-        await settle?.(consultationSucceeded(event));
-      },
-      onError: () => {
-        void settle?.(false).catch(() => console.error('Consultation error settlement failed'));
-        return consultationTranslations[language].error;
-      },
-    }),
-    runIdFetch,
-  );
+  return createUIMessageStreamResponse({stream});
   } catch {
     request.signal.removeEventListener('abort', onAbort);
     await settle?.(false).catch(() => console.error('Consultation failure settlement failed'));
