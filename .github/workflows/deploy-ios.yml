@@ -51,6 +51,10 @@ jobs:
               f.write(content)
           "
 
+      - name: Update Version to 1.0.1
+        run: |
+          /usr/bin/plutil -replace CFBundleShortVersionString -string "1.0.1" ios/App/App/Info.plist
+
       - name: Build and Upload via Xcode Native CLI
         env:
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
