@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import AppInviteShare from "./AppInviteShare";
+import OfficialSocialLinks from "./OfficialSocialLinks";
+import AgolmenStudy from "./AgolmenStudy";
+import { studyCopy } from "@/lib/agolmen-study";
 import { legalContentByLanguage, type LegalKey } from "@/lib/legal-content";
 import { storedLanguage, supportCopy } from "@/lib/support-copy";
 import type { Language } from "@/lib/translations";
@@ -35,6 +38,8 @@ export default function LegalFooter() {
   return <footer className="relative border-t border-primary/20 bg-background px-4 pb-32 pt-8 text-foreground">
     <div className="mx-auto max-w-5xl"><p className="font-serif text-xl text-primary">{text.brand}</p>
       <nav aria-label={text.nav} className="mt-3 flex flex-wrap gap-x-4 gap-y-2">{(Object.keys(legalContent) as LegalKey[]).map(kind => <Button key={kind} variant="link" className="h-auto whitespace-normal p-0 text-left text-xs" onClick={() => setOpen(kind)}>{legalContent[kind].title}</Button>)}<Button variant="link" className="h-auto p-0 text-xs" onClick={() => setOpen("support")}>{text.support}</Button></nav>
+      <OfficialSocialLinks label={studyCopy[language].social} />
+      <AgolmenStudy language={language} />
       <AppInviteShare label={text.share} />
       {status && <p role="status" className="mt-2 text-xs text-primary">{status}</p>}
       <p className="mt-5 text-xs leading-6 text-muted-foreground">{text.note}</p>
