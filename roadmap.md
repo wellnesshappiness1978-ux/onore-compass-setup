@@ -341,3 +341,10 @@
 - [x] Group create/edit/delete writes locally in test mode (localWrites flag)
 - [x] ConsultationPanel/TodayGuide refetch roster on onore-focus-reload
 - [x] Tests + tsgo + build
+
+## Search Console tag, help heading, 30-day trial campaign (2026-12-02)
+- [x] google-site-verification meta in the root head (no index.html in this template; the root route head is the HTML shell)
+- [x] /help top-level H1 「よくある質問とサポート」 (7-language headings)
+- [x] Standard-plan 30-day free-trial banner + 「30日間無料で体験する（月額333円）」 CTA on the card and confirm dialog, monthly view only; price read from billingPlans
+- [x] billing-copy tests (3) pass, build OK; served HTML verified for all three
+- [ ] Open: Stripe checkout has no trial period yet, so the button charges ¥333 immediately — awaiting the owner's decision on wiring the real 30-day trial

@@ -132,12 +132,13 @@ function Purchase() {
        const details=planCardsCopy[language].cards.find(c=>c.id===entry.plan);
        return <article key={entry.plan} className={`flex min-w-0 flex-col rounded-lg border bg-card p-5 ${entry.plan==='vip'?'border-primary shadow-champagne':'border-primary/25'}`}>
          <Crown className="mb-3 size-6 text-primary" /><h2 className="break-words font-serif text-xl">{names[entry.plan]}</h2>
+        {entry.plan==='standard' && !yearly && <p className="mb-3 break-words rounded-md border border-primary/40 bg-primary/10 p-3 text-xs leading-relaxed font-semibold text-primary">{t.trialBanner}</p>}
          <p className="my-4 flex flex-wrap items-baseline gap-2"><strong className="text-3xl text-primary">¥{(price??entry.monthly).amount.toLocaleString('ja-JP')}</strong><span className="text-sm text-muted-foreground">/ {price && yearly?t.yearly:t.monthly}</span></p>
          <p className="mb-3 text-sm font-semibold text-primary">{planBenefits(entry.plan,language).at(-1)}</p>
          <ul className="mb-5 flex-1 space-y-2 text-sm leading-relaxed">{details?.features.map(f=><li key={f} className="break-words">・{f}</li>)}</ul>
          <div className="space-y-3">
            <PurchaseConsent id={`consent-${entry.plan}`} language={language} checked={consents[entry.plan] === true} error={consentError === `consent-${entry.plan}`} onChange={value => updateConsent(entry.plan, value)} />
-           <Button className="h-auto min-h-12 w-full whitespace-normal" disabled={busy!==null || !price} onClick={()=>requireConsent(entry.plan, `consent-${entry.plan}`, ()=>{setMessage(null);setConsentError(null);setSelected(entry.plan);})}><CreditCard className="size-4 shrink-0" />{t.pay}</Button>
+           <Button className="h-auto min-h-12 w-full whitespace-normal" disabled={busy!==null || !price} onClick={()=>requireConsent(entry.plan, `consent-${entry.plan}`, ()=>{setMessage(null);setConsentError(null);setSelected(entry.plan);})}><CreditCard className="size-4 shrink-0" />{entry.plan==='standard' && !yearly ? t.trialCta(entry.monthly.amount) : t.pay}</Button>
          </div>
        </article>;
      })}
@@ -150,7 +151,7 @@ function Purchase() {
    </section>
    <Dialog open={selected!==null} onOpenChange={v=>{if(!v&&busy===null){setSelected(null);setConsentError(null);}}}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogTitle>{planBenefitsCopy[language].confirm}</DialogTitle><DialogDescription>{selected ? names[selected] : ''} · ¥{selected ? (yearly ? billingPlans.find(p=>p.plan===selected)?.yearly?.amount : billingPlans.find(p=>p.plan===selected)?.monthly.amount)?.toLocaleString('ja-JP') : ''} / {yearly?t.yearly:t.monthly}</DialogDescription>{selected && <ul className="space-y-3 text-sm leading-relaxed">{planBenefits(selected,language).map(f=><li key={f}>・{f}</li>)}</ul>}<p className="text-sm text-muted-foreground">{t.notice}</p>{message==='error'&&<p role="alert" className="text-sm text-primary">{billingErrorText(language,errorCode)}</p>}{selected && <div className="sticky -bottom-6 space-y-3 border-t border-border bg-background py-4">
      <PurchaseConsent id="consent-checkout" language={language} checked={consents[selected] === true} error={consentError === 'consent-checkout'} onChange={value => updateConsent(selected, value)} />
-     {signedIn ? <Button disabled={busy!==null} className="h-auto min-h-12 w-full whitespace-normal" onClick={()=>requireConsent(selected, 'consent-checkout', ()=>void open(selected))}>{busy?<LoaderCircle className="size-4 animate-spin"/>:<CreditCard className="size-4"/>}{t.pay}</Button> : <div className="space-y-3">
+     {signedIn ? <Button disabled={busy!==null} className="h-auto min-h-12 w-full whitespace-normal" onClick={()=>requireConsent(selected, 'consent-checkout', ()=>void open(selected))}>{busy?<LoaderCircle className="size-4 animate-spin"/>:<CreditCard className="size-4"/>}{selected==='standard' && !yearly ? t.trialCta(billingPlans.find(p=>p.plan===selected)?.monthly.amount ?? 0) : t.pay}</Button> : <div className="space-y-3">
        <p className="text-sm leading-relaxed text-muted-foreground">{access.account}</p>
        <Button variant="outline" disabled={!ready || busy!==null} className="h-auto min-h-12 w-full whitespace-normal" onClick={()=>requireConsent(selected, 'consent-checkout', ()=>void signIn('google'))}>{busy ? <LoaderCircle className="size-4 shrink-0 animate-spin"/> : <ShieldCheck className="size-4 shrink-0"/>}{access.google}</Button>
        <EmailAuthForm disabled={!ready || busy!==null} redirectPath={selected ? `/purchase?plan=${selected}&yearly=${yearly}` : '/purchase'} />

@@ -105,6 +105,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover" },
       { name: "author", content: "Agolmen's Compass" },
+      { name: "google-site-verification", content: "8fKdphvh13NflTtlLWnD8whWWMe6p0oEgxTvBOiA0KY" },
       { property: "og:site_name", content: "アゴルメンの羅針盤" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
