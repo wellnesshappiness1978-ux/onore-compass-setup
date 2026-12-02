@@ -1,5 +1,9 @@
 # Roadmap
 
+## SEO and social preview copy (2026-12-02)
+- [x] Update the homepage H1 and five public pages’ titles, descriptions and matching OGP/Twitter text; preserve all reading and membership logic.
+- [x] Five rendered pages have matching search/OGP/Twitter text and self-referencing canonical/og:url; H1 checked at 1280/390/320px without overflow. Three existing LP tests pass and automatic build OK. Not published; changes reach the live site only after publishing.
+
 ## Precision calendar, directions and daily recipes (2026-11-28)
 - [x] Full Four Pillars with hidden stems, interactions, void and qualified structural strength; 60 sourced titles/group/behavior/time/MOON subgroups and original birth-pillar projections, unknown hour unset (not licensed four-animal psychology).
 - [x] Shared exact JST jie boundaries, corrected March onward monthly inputs, natal day star and three boards; requested scale policy, seven hazards, mutual-element best directions and 370-day next-date search. Solstice/210-day leap schedule independently checked against 81 published switches and 14,580 days (2000–2039); other years/schools not independently certified.

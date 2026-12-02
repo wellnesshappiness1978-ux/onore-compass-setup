@@ -25,12 +25,18 @@ import { billingErrorText, planBenefits, planBenefitsCopy } from '@/lib/plan-ben
 import type { BillingErrorCode } from '@/lib/billing-errors';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
+const title = '料金・プラン購入 | アゴルメンの羅針盤';
+const description = 'アゴルメンの羅針盤の料金・プラン別機能を比較。17占術統合のAI診断、曼荼羅アート、天体バイオリズム、夜のAI相談室を、各プランの利用条件とともに確認し、月額・年額プランの購入や契約管理ができます。';
+
 export const Route = createFileRoute('/purchase')({
  validateSearch: (s: Record<string, unknown>): { session_id?: string; canceled?: boolean; plan?: BillingPlan; yearly?: boolean } => {
    const plan = purchaseSelection(s['plan']);
    return { ...(typeof s['session_id'] === 'string' && /^cs_(test_|live_)?[a-zA-Z0-9]+$/.test(s['session_id']) ? {session_id:s['session_id']} : {}), ...(s['canceled'] === 'true' || s['canceled'] === true ? {canceled:true} : {}), ...(plan ? { plan, yearly: s['yearly'] === 'true' || s['yearly'] === true } : {}) };
  },
- head: () => ({ meta: [{ title:'会員登録・プラン購入 | アゴルメンの羅針盤' },{ name:'description',content:'スタンダード・VIP・ファミリーの料金を比較し、Stripeで安全に会員登録。' },{ property:'og:title',content:'会員登録・プラン購入 | アゴルメンの羅針盤' },{ property:'og:description',content:'有料プランの料金比較・購入・契約管理。' },{ property:'og:type',content:'website' },{ name:'twitter:card',content:'summary_large_image' }] }),
+ head: () => ({
+   meta: [{ title }, { name: 'description', content: description }, { property: 'og:title', content: title }, { property: 'og:description', content: description }, { property: 'og:type', content: 'website' }, { property: 'og:url', content: 'https://agolmen-compass.com/purchase' }, { name: 'twitter:card', content: 'summary_large_image' }, { name: 'twitter:title', content: title }, { name: 'twitter:description', content: description }],
+   links: [{ rel: 'canonical', href: 'https://agolmen-compass.com/purchase' }],
+ }),
  component: Purchase,
 });
 function Purchase() {

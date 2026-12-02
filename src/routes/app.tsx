@@ -14,25 +14,24 @@ import { clearReadingCaches } from "@/lib/reading-cache";
 import { type Language } from "@/lib/translations";
 import { useAccountSync } from '@/hooks/use-account-sync';
 
-const pageTitles: Record<Language, string> = { ja: "アゴルメンの羅針盤 | 自分を知る・今日を整える", en: "Agolmen's Compass | Know yourself, shape today", "zh-CN": "阿戈尔曼罗盘｜认识自己，调整今天", "zh-TW": "阿戈爾曼羅盤｜認識自己，調整今天", ko: "아골멘의 나침반 | 나를 알고 오늘을 정돈하다", es: "La brújula de Agolmen | Conócete y orienta tu día", fr: "La boussole d’Agolmen | Se connaître et orienter sa journée" };
+const pageTitles: Record<Language, string> = { ja: "アプリ | 17占術・曼荼羅・AI相談 | アゴルメンの羅針盤", en: "Agolmen's Compass | 17 divination perspectives, mandala & AI advice", "zh-CN": "阿戈尔曼罗盘｜17种占术、曼荼罗与AI咨询", "zh-TW": "阿戈爾曼羅盤｜17種占術、曼荼羅與AI諮詢", ko: "아골멘의 나침반 | 17가지 점술·만다라·AI 상담", es: "La brújula de Agolmen | 17 perspectivas, mandala y consulta con IA", fr: "La boussole d’Agolmen | 17 perspectives, mandala et conseil IA" };
+
+const description = "17占術を統合したAI診断で、自分の強みと選択の軸を確認。パーソナル曼荼羅アート、毎日の天体バイオリズム、夜のAI相談室を通じて、出生情報や目標に沿った自己探求を始められます。";
 
 export const Route = createFileRoute("/app")({
   head: () => ({
     meta: [
-      { title: "アゴルメンの羅針盤 | 自分を知る・今日を整える" },
-      {
-        name: "description",
-        content:
-          "出生情報からの個別診断、毎日の参考ガイド、天体配置のアートとチーム分析を一つに。アゴルメンの羅針盤で自分を知り、今日を整える。",
-      },
-      { property: "og:title", content: "アゴルメンの羅針盤 | 自分を知る・今日を整える" },
-      {
-        property: "og:description",
-        content: "個別診断・毎日の参考ガイド・出生天体アート・チーム分析を一つにまとめたアゴルメンの羅針盤。",
-      },
+      { title: pageTitles.ja },
+      { name: "description", content: description },
+      { property: "og:title", content: pageTitles.ja },
+      { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://agolmen-compass.com/app" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: pageTitles.ja },
+      { name: "twitter:description", content: description },
     ],
+    links: [{ rel: "canonical", href: "https://agolmen-compass.com/app" }],
   }),
   component: Index,
 });

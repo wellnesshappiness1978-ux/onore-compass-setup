@@ -104,22 +104,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover" },
-      { title: "アゴルメンの羅針盤 | 15の占術で自分を知る" },
-      {
-        name: "description",
-        content:
-          "生年月日・血液型・兄弟構成から、15の占術であなたの本質を解析します。",
-      },
       { name: "author", content: "Agolmen's Compass" },
-      { property: "og:title", content: "アゴルメンの羅針盤 | 15の占術で自分を知る" },
-      {
-        property: "og:description",
-        content: "生まれた瞬間の情報から、15の占術であなたの本質を解析します。",
-      },
+      { property: "og:site_name", content: "アゴルメンの羅針盤" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:image", content: "https://agolmen-compass.com/og-image.png?v=99" },
-      { name: "twitter:image", content: "https://agolmen-compass.com/og-image.png?v=99" },
       { name: "theme-color", content: "#0B132B" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
