@@ -13,6 +13,11 @@ describe('fixed membership prices',()=>{
  expect(verifiedBillingPlan(price,'canceled',true)).toBe('free');
  expect(verifiedBillingPlan('price_unknown','active',true)).toBe('free');
  });
+ it('a Standard monthly trial grants Standard, other trialing prices grant nothing',()=>{
+ expect(verifiedBillingPlan(billingPrice('standard',false)?.price??'','trialing',true)).toBe('standard');
+ expect(verifiedBillingPlan(billingPrice('vip',false)?.price??'','trialing',true)).toBe('free');
+ expect(verifiedBillingPlan(billingPrice('standard',true)?.price??'','trialing',true)).toBe('free');
+ });
  it('does not extend an expired Stripe membership or alter non-Stripe membership',()=>{
  expect(unexpiredMembership('vip','cus_test','2026-10-29T00:00:00Z',Date.parse('2026-10-30T00:00:00Z'))).toBe('free');
  expect(unexpiredMembership('vip',null,null)).toBe('vip');

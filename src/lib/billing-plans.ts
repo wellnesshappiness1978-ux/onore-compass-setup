@@ -8,13 +8,19 @@ export const billingPlans = [
 ] as const;
 /** Retired prices that existing subscribers may still pay; they keep their plan but are never sold. */
 const legacyPrices: Record<string, Plan> = { price_1UVveCC3Xvb52V8UjXmZNMrT: 'b2b' };
+/** First-time Standard monthly subscribers get this many free days before the first charge. */
+export const standardTrialDays = 30;
+export const standardTrialPrice = 'price_1UVsYwC3Xvb52V8U65jw4t2o';
 export type BillingPlan = typeof billingPlans[number]['plan'];
 export function billingPrice(plan: BillingPlan, yearly: boolean) {
   const entry = billingPlans.find(p => p.plan === plan);
   return yearly ? entry?.yearly : entry?.monthly;
 }
 export function verifiedBillingPlan(price: string, status: string, paid: boolean): Plan {
-  if (!paid || status !== 'active') return 'free';
+  if (!paid) return 'free';
+  // Trials are only ever offered on Standard monthly, so a trialing status grants nothing else.
+  if (status === 'trialing') return price === standardTrialPrice ? 'standard' : 'free';
+  if (status !== 'active') return 'free';
   return billingPlans.find(p => p.monthly.price === price || p.yearly?.price === price)?.plan ?? legacyPrices[price] ?? 'free';
 }
 export function unexpiredMembership(plan: unknown, customer: string | null, until: string | null, now = Date.now()): unknown {

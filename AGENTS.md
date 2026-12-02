@@ -11,6 +11,7 @@
 
 <!-- LOVABLE:END -->
 - Restore guests from `onore-profile`; signed-in profiles use private rows and sign-out clears the local copy. Why: preserve privacy without losing guest work.
+- First-time Standard monthly gets a 30-day trial; trialing grants only Standard. Why: honest promise.
 - Self-core stays free. Authenticated Stripe billing verifies owner, price, paid invoice and expiry; previews grant nothing. No webhooks. Why: protect readings and entitlements.
 - Previews grant no access; nullable consultation JSON compiles into SQL. Server-only reservations settle successful answers; owner status resolves plan/counts together; compatibility keeps separate caps. Why: prevent quota races and forged consumption.
 - Admin debug overrides require server-verified roles, expire after 24 hours, and restore original membership and team caps. Why: tests must not overwrite entitlements.

@@ -1,5 +1,5 @@
 import { getRequest } from '@tanstack/react-start/server';
-import { billingPrice, verifiedBillingPlan, type BillingPlan } from './billing-plans';
+import { billingPrice, verifiedBillingPlan, standardTrialDays, standardTrialPrice, type BillingPlan } from './billing-plans';
 import { normalizePlan } from './plan-identity';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { BillingError, stripeFailureCode } from './billing-errors';
@@ -46,7 +46,7 @@ export async function refreshBilling(userId: string, sessionId?: string) {
   if (sessionId) {
     const session = await stripe<Session>(`checkout/sessions/${encodeURIComponent(sessionId)}`);
     if (session.customer !== customer || session.client_reference_id !== userId) throw new Error('Session ownership mismatch');
-    pending = session.status !== 'complete' || session.payment_status !== 'paid';
+    pending = session.status !== 'complete' || !['paid','no_payment_required'].includes(session.payment_status);
   }
   const all = await subscriptions(customer);
   const active = all.find(s => verifiedBillingPlan(s.items.data[0]?.price.id ?? '', s.status, s.latest_invoice?.paid === true) !== 'free');
@@ -86,7 +86,10 @@ export async function checkoutBilling(userId: string, plan: BillingPlan, yearly:
   const all = await subscriptions(customer);
   if (all.some(s => ['active','trialing','past_due','unpaid','incomplete','paused'].includes(s.status))) return { url: await portalBilling(userId), portal: true };
   const origin = new URL(getRequest().url).origin;
+  // Only customers who never subscribed before receive the Standard monthly trial.
+  const trial = price.price === standardTrialPrice && all.length === 0 ? { 'subscription_data[trial_period_days]': String(standardTrialDays) } : {};
   const session = await stripe<Session>('checkout/sessions', {
+    ...trial,
     customer, client_reference_id: userId, mode: 'subscription',
     'line_items[0][price]': price.price, 'line_items[0][quantity]': '1',
     'subscription_data[metadata][user_id]': userId,
