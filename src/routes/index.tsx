@@ -15,9 +15,11 @@ import food from '@/assets/dish-bamboo-rice.jpg';
 import './lp.css';
 
 const title = 'アゴルメンの羅針盤 | 17占術統合とAI解析で本来の自分を知る';
+const shareTitle = 'アゴルメンの羅針盤｜17占術×最新AIの自己理解・開運コンパス';
+const shareDescription = '西洋占星術・四柱推命・動物占い・姓名判断など17の占術とAIを統合解析。あなたの本質と今日とるべき行動を導き出します。';
 const description = '17の多層統合占術とAI解析で、強み・注意点・日々の行動を読み解くアゴルメンの羅針盤。出生情報に基づく曼荼羅アート、毎日の天体バイオリズム、夜のAI相談室で、自分を知り今日を整えるための指針を届けます。';
 export const Route = createFileRoute('/')({
-  head: () => ({ meta: [{ title }, { name: 'description', content: description }, { property: 'og:title', content: title }, { property: 'og:description', content: description }, { property: 'og:type', content: 'website' }, { property: 'og:url', content: 'https://agolmen-compass.com/' }, { name: 'twitter:card', content: 'summary_large_image' }, { name: 'twitter:title', content: title }, { name: 'twitter:description', content: description }, { name: 'theme-color', content: '#0B0B0E' }], links: [{ rel: 'canonical', href: 'https://agolmen-compass.com/' }] }),
+  head: () => ({ meta: [{ title }, { name: 'description', content: description }, { property: 'og:title', content: shareTitle }, { property: 'og:description', content: shareDescription }, { property: 'og:type', content: 'website' }, { property: 'og:url', content: 'https://agolmen-compass.com/' }, { name: 'twitter:card', content: 'summary_large_image' }, { name: 'twitter:title', content: shareTitle }, { name: 'twitter:description', content: shareDescription }, { name: 'theme-color', content: '#0B0B0E' }], links: [{ rel: 'canonical', href: 'https://agolmen-compass.com/' }] }),
   component: OfficialLandingPage,
 });
 
