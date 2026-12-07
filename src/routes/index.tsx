@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowDown, ArrowUpRight, Check, Compass, Fingerprint, Layers3, MessageCircle, Orbit, Play, Users, Utensils } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Check, Compass, Fingerprint, Layers3, MessageCircle, Orbit, Play, Sparkles, Users, Utensils } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
@@ -16,6 +16,7 @@ import './lp.css';
 import LanguageSelector from '@/components/LanguageSelector';
 import { useSiteLanguage } from '@/hooks/use-site-language';
 import { siteCopy, type SiteCopy } from '@/lib/site-copy';
+import { funnelCopy } from '@/lib/lp-funnel-copy';
 
 const title = 'アゴルメンの羅針盤 | 17占術統合とAI解析で本来の自分を知る';
 const shareTitle = 'アゴルメンの羅針盤｜17占術×最新AIの自己理解・開運コンパス';
@@ -44,6 +45,7 @@ function OfficialLandingPage() {
   }, []);
   const [language, setLanguage] = useSiteLanguage();
   const c = siteCopy[language];
+  const f = funnelCopy[language];
   const prices = { free: 0, standard: billingPlans.find(p => p.plan === 'standard')?.monthly.amount ?? 333, vip: billingPlans.find(p => p.plan === 'vip')?.monthly.amount ?? 777 };
   const planCopy = c.pricing.plans({ free: getPlanConsultationLimit('free'), standard: getPlanConsultationLimit('standard'), vip: getPlanConsultationLimit('vip') });
   const plans = planCopy.map((copy, index) => { const id = (['free', 'standard', 'vip'] as const)[index] ?? 'free'; return { id, english: id.toUpperCase(), price: prices[id], ...copy }; });
@@ -51,7 +53,8 @@ function OfficialLandingPage() {
   return <div ref={root} className="official-lp relative" lang={language}>
     <header className="lp-header"><div className="lp-container lp-header-inner"><a href="#" className="lp-brand"><img src={logo} width={42} height={42} alt=""/>{c.brand}</a><nav aria-label={c.nav.aria} className="lp-nav"><a className="lp-nav-detail" href="#concept">{c.nav.concept}</a><a className="lp-nav-detail" href="#features">{c.nav.features}</a><a className="lp-nav-detail" href="#pricing">{c.nav.pricing}</a><Button asChild variant="outline" className="lp-header-cta"><Link to="/app">{c.nav.cta} <ArrowUpRight/></Link></Button><Button asChild variant="outline" className="lp-store"><Link to="/try">{c.nav.try}</Link></Button><LanguageSelector inline language={language} onChange={setLanguage} /></nav></div></header>
     <main>
-      <section className="lp-hero"><img className="lp-hero-image" src={cover} width={1920} height={1088} alt={c.hero.alt} fetchPriority="high"/><div className="lp-container"><p className="lp-eyebrow">{c.hero.eyebrow}</p><h1>{c.hero.h1[0]}<br/>{c.hero.h1[1]}</h1><h2 className="lp-catch">{c.hero.catch[0]}{language === 'ja' && <br/>}<em>{c.hero.catch[1]}</em>{c.hero.catch[2]}</h2><p className="lp-hero-copy">{c.hero.copy}</p><Button asChild className="lp-experience"><Link to="/app">{c.hero.start} <ArrowUpRight/></Link></Button><StoreButtons c={c.store}/><a className="lp-scroll" href="#concept">{c.hero.scroll} <ArrowDown size={14}/></a></div></section>
+      <section className="lp-hero"><img className="lp-hero-image" src={cover} width={1920} height={1088} alt={c.hero.alt} fetchPriority="high"/><div className="lp-container"><p className="lp-eyebrow">{c.hero.eyebrow}</p><h1>{c.hero.h1[0]}<br/>{c.hero.h1[1]}</h1><h2 className="lp-catch">{c.hero.catch[0]}{language === 'ja' && <br/>}<em>{c.hero.catch[1]}</em>{c.hero.catch[2]}</h2><p className="lp-hero-copy">{c.hero.copy}</p><div className="lp-campaign"><span className="lp-campaign-tag"><Sparkles aria-hidden="true"/>{f.badgeTag}</span><p className="lp-campaign-text">{f.badge}</p><p className="lp-campaign-note">{f.reassure}</p></div><div className="lp-cta-pair"><Button asChild className="lp-experience"><Link to="/purchase"><span>{f.primary}<small>{f.primarySub}</small></span><ArrowUpRight/></Link></Button><Button asChild variant="outline" className="lp-cta-sub"><Link to="/try"><span>{f.secondary}<small>{f.secondarySub}</small></span><ArrowUpRight/></Link></Button></div><div className="lp-stores-minor"><p className="lp-stores-label">{f.storeLabel}</p><StoreButtons c={c.store}/></div><a className="lp-scroll" href="#concept">{c.hero.scroll} <ArrowDown size={14}/></a></div></section>
+      <section className="lp-steps" aria-labelledby="lp-steps-title"><div className="lp-container"><h2 id="lp-steps-title" className="lp-steps-title">{f.stepsTitle}</h2><ol className="lp-steps-list">{f.steps.map(([name, body], i) => <li key={name}><span className="lp-step-no">STEP {i + 1}</span><h3>{name}</h3><p>{body}</p></li>)}</ol><div className="lp-steps-cta"><Button asChild className="lp-experience"><Link to="/try">{f.stepsTry} <ArrowUpRight/></Link></Button><Button asChild variant="outline" className="lp-cta-sub"><Link to="/purchase">{f.stepsTrial} <ArrowUpRight/></Link></Button></div></div></section>
       <section id="concept" className="lp-section lp-concept"><div className="lp-container lp-reveal"><p className="lp-eyebrow">CONCEPT</p><h2 className="lp-section-title">{c.concept.title}</h2><p className="lp-body">{lines(c.concept.body)}</p><div className="lp-methods">{c.concept.methods.map(m => <span key={m}>{m}</span>)}</div><p className="lp-caption">{c.concept.caption}</p></div></section>
       <section id="features" className="lp-section"><div className="lp-container lp-reveal"><div className="lp-feature-head"><div className="lp-feature-number">01<small>INTEGRATED WISDOM</small></div><div><h2 className="lp-section-title">{c.f1.title}</h2><p className="lp-body">{lines(c.f1.body)}</p></div></div><div className="lp-feature-cards">{c.f1.cards.map((card, index) => { const Icon = [Fingerprint, Layers3, Compass][index] ?? Compass; return <article key={card.name} className="lp-card"><Icon className="lp-card-icon"/><h3>{card.name}</h3><p>{card.body}</p></article>; })}</div></div></section>
       <section className="lp-section"><div className="lp-container lp-split lp-reveal"><div><p className="lp-eyebrow">02 — PERSONAL MANDALA</p><h2 className="lp-section-title">{c.f2.title[0]}<br/>{c.f2.title[1]}</h2><p className="lp-body">{lines(c.f2.body)}</p><div className="lp-swatches" aria-label={c.f2.swatches}>{Array.from({ length: 7 }, (_, i) => <span key={i} className="lp-swatch"/>)}</div><p className="lp-caption">{c.f2.caption}</p></div><figure><img className="lp-art" src={mandala} loading="lazy" width={768} height={768} alt={c.f2.alt}/><figcaption className="lp-caption text-center">{c.f2.figcaption}</figcaption></figure></div></section>
