@@ -1,3 +1,4 @@
+import { useSiteLanguage } from '@/hooks/use-site-language';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useCallback, useEffect, useState } from 'react';
@@ -41,7 +42,7 @@ export const Route = createFileRoute('/purchase')({
 });
 function Purchase() {
  const search = Route.useSearch();
- const [language,setLanguage] = useState<Language>('ja');
+ const [language] = useSiteLanguage();
  const [signedIn,setSignedIn] = useState(false);
  const [ready,setReady] = useState(false);
  const [yearly,setYearly] = useState(false);
@@ -77,7 +78,6 @@ function Purchase() {
    } catch { setMessage('error'); } finally { setBusy(null); }
  }, [check,search.session_id]);
  useEffect(() => {
-   setLanguage(storedLanguage());
    if (search.plan) { setSelected(search.plan); setYearly(search.yearly === true); }
    let active = true;
    const load = async () => {

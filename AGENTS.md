@@ -19,7 +19,7 @@
 - Preserve legacy storage, event, and ICS identifiers and use the cropped brand logo. Why: avoid lost data and watermarks.
 - Keep support owner-only; legal-content and LegalText serve all four footer/leaf documents with commerce tables. Why: private data and consistent legal text.
 - Read scoped AGENTS.md; they own local contracts.
-- Support preserves authenticated ticket saving and offers an explicit administrator mailto handoff, never claims automatic delivery; Settings links to the same legal leaf pages as the footer. Why: an unconfigured sender must not silently imply delivered email or duplicate legal copy.
+- Support saves authenticated tickets with an explicit admin mailto handoff, never claiming automatic delivery; Settings links the footer's legal pages. Why: no implied email or duplicate legal copy.
 - SettingsPanel owns profile/focus overview, account, plan, appearance and reminders after account settings; other switches stay beside Today readings, header owns language/music. Why: one composition without duplicate controls.
 - Mandala preserves the bundled painted master texture with birth-fixed mandala-design pigments and filled surrounding motifs; shares painting, member-count nodes and the personal raster gem between live/export, using DPR-aware Canvas without finished-jewel CSS filters or vector facet outlines. Why: recognizable craft and distinct subject designs stay identical in private captures.
 - Related-person records share one backward-compatible extended shape across storage, preview, consultation and team tools. Why: retain birth context.
@@ -29,7 +29,6 @@
 - Shared writing-voice owns tone; companion/theory copy localizes advice. Preserve schemas. Why: consistent scientific/symbolic boundaries.
 - Keep legacy `b2b` plan IDs, `team_members`, and `onore-team` storage stable while rendering Family plan and Family roster terminology through localized copy. Why: rename the experience without breaking saved profiles, URLs, or entitlements.
 - Artwork records share a certificate renderer for private local captures. Disclosure resets off, shared art omits scientific birth captions, and random commemorative IDs contain no personal data. Why: prevent birth details leaking through labels.
-- Read src/components and src/lib AGENTS.md for Canvas and monthly lucky contracts.
 - App appearance uses five cumulative manually applied families, bundled imagery and same-origin storage-event synchronization; keep legacy palette/corporate IDs separate from membership. Why: synchronize browser tabs without changing entitlements or artwork.
 - Personal readings share usePersonalReading with owner/day/full-input device cache and one in-flight request per key; /api/readings emits progressive structured fields from server-only generators, while fast essence stays a separate call. Home/Traits reuse MethodExplanationList and integratedArts; sign-out clears reading caches. Why: eliminate duplicate generation, preserve personal context and show real arriving text without weakening availability.
 - AI tabs keep sessions; compatibility compares people separately. Consultation shares request validation and builds group context only from structured members. Why: no invented births or goal overflow.
@@ -56,4 +55,5 @@
 
 - Family v2 keys are matrix/layers/friction/roadmap/directions/rhythm; versioned identity excludes old outputs. Shared family-planning drives timelines/consensus directions; 17-lens inputs retain missing values. Why: replace duplicates without asserting universal luck.
 - Effective plan resolves in SQL effective_membership_plan (active debug override > vip_whitelists email > Stripe-expiry plan); all limits and getMyMembership read it. Why: one source so whitelist/test switches apply everywhere.
-- Serve LP at /, app at /app, and redirect /lp to /. Keep LP tokens/footer and shared prices/caps. Why: introduce visitors without changing app access or data.
+- LP at /, app at /app, /lp redirects to /; shared prices/caps. Why: introduce visitors without changing access.
+- Language: useSiteLanguage/language-preference (?lang > saved > browser); LP//try copy in site-copy/try-copy. Why: language persists.

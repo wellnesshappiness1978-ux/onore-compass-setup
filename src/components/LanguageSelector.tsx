@@ -14,8 +14,8 @@ export default function LanguageSelector({ language, onChange, inline = false }:
     <div className={inline ? 'flex shrink-0 items-center' : 'language-controls fixed right-4 z-50 flex items-center sm:right-6'}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" aria-label={`Language / 言語: ${active.label}`} title={active.label} className="h-10 gap-1 rounded-lg border-primary/30 bg-card/70 px-2 text-foreground backdrop-blur-md hover:border-primary/60 hover:bg-card focus-visible:ring-primary">
-            <Globe2 className="hidden size-4 text-primary sm:block" aria-hidden="true" />
+          <Button variant="outline" aria-label={`Language / 言語: ${active.label}`} title={active.label} className="h-11 min-w-11 gap-1 rounded-lg border-primary/30 bg-card/70 px-2 text-foreground backdrop-blur-md hover:border-primary/60 hover:bg-card focus-visible:ring-primary">
+            <Globe2 className="size-4 text-primary" aria-hidden="true" />
             <span className="text-xs">{active.short}</span>
             <ChevronDown className="hidden size-3 text-muted-foreground sm:block" aria-hidden="true" />
           </Button>

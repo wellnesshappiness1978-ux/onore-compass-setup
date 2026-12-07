@@ -60,7 +60,7 @@ function startScheduler() {
     if (!due.length || localStorage.getItem(sentKey) === day) return;
     const ja = (document.documentElement.lang || "ja").startsWith("ja");
     const locale = document.documentElement.lang as Language;
-    const head = ja ? "【アゴルメンの羅針盤】本日の開運サマリー" : `Agolmen's Compass · ${reminderCopy[locale]?.today ?? reminderCopy.en.today}`;
+    const head = ja ? "【アゴルメンの羅針盤】本日の開運サマリー" : `AGOLMEN'S COMPASS · ${reminderCopy[locale]?.today ?? reminderCopy.en.today}`;
     const body = due.map(([, e]) => `・${e.title}：${e.body}`).join("\n");
     const color = due.find(([, e]) => e.color)?.[1].color;
     try { const n = new Notification(head, { body, icon: colorIcon(color), badge: colorIcon(color), tag: `onore-summary-${hm}` }); localStorage.setItem(sentKey, day); n.onclick = () => { window.focus(); window.dispatchEvent(new CustomEvent("onore-open", { detail: "compass" })); n.close(); }; } catch { /* unsupported; retry next tick */ }

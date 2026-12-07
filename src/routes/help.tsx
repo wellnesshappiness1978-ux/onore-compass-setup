@@ -1,3 +1,4 @@
+import { useSiteLanguage } from '@/hooks/use-site-language';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import HelpFAQ from '@/components/HelpFAQ';
@@ -22,4 +23,4 @@ export const Route = createFileRoute('/help')({
   }),
   component: HelpPage,
 });
-function HelpPage(){const [language,setLanguage]=useState<Language>('ja');useEffect(()=>setLanguage(storedLanguage()),[]);return <main className="mx-auto max-w-3xl px-5 pb-12 pt-[max(3rem,var(--safe-top))]"><h1 className="mb-6 break-words font-serif text-2xl text-primary sm:text-3xl">{headings[language]}</h1><Button asChild variant="ghost"><Link to="/app">{supportCopy[language].back}</Link></Button><div className="mt-6"><HelpFAQ language={language}/></div><Button asChild variant="outline" className="mt-6"><Link to="/support">{supportCopy[language].title}</Link></Button></main>;}
+function HelpPage(){const [language] = useSiteLanguage();return <main className="mx-auto max-w-3xl px-5 pb-12 pt-[max(3rem,var(--safe-top))]"><h1 className="mb-6 break-words font-serif text-2xl text-primary sm:text-3xl">{headings[language]}</h1><Button asChild variant="ghost"><Link to="/app">{supportCopy[language].back}</Link></Button><div className="mt-6"><HelpFAQ language={language}/></div><Button asChild variant="outline" className="mt-6"><Link to="/support">{supportCopy[language].title}</Link></Button></main>;}

@@ -1,3 +1,4 @@
+import { useSiteLanguage } from '@/hooks/use-site-language';
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import AppInviteShare from "./AppInviteShare";
@@ -18,8 +19,7 @@ export function LegalText({ kind, language = "ja" }: { kind: LegalKey; language?
   return <div className="space-y-6">{entry.sections.map(([title, body]) => <section key={title}><h3 className="font-serif text-lg text-primary break-words">{title}</h3><p className="mt-2 whitespace-pre-line text-base leading-8 text-foreground break-words">{body}</p></section>)}</div>;
 }
 export default function LegalFooter() {
-  const [language, setLanguage] = useState<Language>("ja");
-  useEffect(() => setLanguage(storedLanguage()), []);
+  const [language] = useSiteLanguage();
   const legalContent = legalContentByLanguage[language];
   const support = supportCopy[language];
   const t = createTranslator(language);
@@ -29,11 +29,6 @@ export default function LegalFooter() {
   useEffect(() => {
     const handle = (event: Event) => { const key = (event as CustomEvent<string>).detail; if (key === "support" || Object.prototype.hasOwnProperty.call(legalContentByLanguage.ja, key)) setOpen(key as LegalKey | "support"); };
     window.addEventListener("onore-legal", handle); return () => window.removeEventListener("onore-legal", handle);
-  }, []);
-  useEffect(() => {
-    const update = (event: Event) => setLanguage((event as CustomEvent<Language>).detail);
-    window.addEventListener("onore-language-change", update);
-    return () => window.removeEventListener("onore-language-change", update);
   }, []);
   return <footer className="relative border-t border-primary/20 bg-background px-4 pb-32 pt-8 text-foreground">
     <div className="mx-auto max-w-5xl"><p className="font-serif text-xl text-primary">{text.brand}</p>

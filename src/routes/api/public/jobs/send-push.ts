@@ -3,7 +3,7 @@ import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 
 type Reminder = { on: boolean; time: string; title: string; body: string };
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/firebase_messaging";
-const HEAD: Record<string, string> = { ja: "【アゴルメンの羅針盤】本日の開運サマリー", en: "Agolmen's Compass · Today's reading", "zh-CN": "Agolmen's Compass · 今日解读", "zh-TW": "Agolmen's Compass · 今日解讀", ko: "Agolmen's Compass · 오늘의 해석", es: "Agolmen's Compass · Lectura de hoy", fr: "Agolmen's Compass · Lecture du jour" };
+const HEAD: Record<string, string> = { ja: "【アゴルメンの羅針盤】本日の開運サマリー", en: "AGOLMEN'S COMPASS · Today's reading", "zh-CN": "AGOLMEN'S COMPASS · 今日解读", "zh-TW": "AGOLMEN'S COMPASS · 今日解讀", ko: "AGOLMEN'S COMPASS · 오늘의 해석", es: "AGOLMEN'S COMPASS · Lectura de hoy", fr: "AGOLMEN'S COMPASS · Lecture du jour" };
 
 function localParts(tz: string, now: Date) {
   try {

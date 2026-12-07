@@ -348,3 +348,6 @@
 - [x] Standard-plan 30-day free-trial banner + 「30日間無料で体験する（月額333円）」 CTA on the card and confirm dialog, monthly view only; price read from billingPlans
 - [x] billing-copy tests (3) pass, build OK; served HTML verified for all three
 - [ ] Open: Stripe checkout has no trial period yet, so the button charges ¥333 immediately — awaiting the owner's decision on wiring the real 30-day trial
+
+## Multilingual site (2026-12-07)
+- [ ] Add Portuguese (pt) to every app dictionary as an eighth language (user chose: keep French, add Portuguese later as a separate job)

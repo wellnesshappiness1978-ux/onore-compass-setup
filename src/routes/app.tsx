@@ -1,3 +1,4 @@
+import { readPreferredLanguage, savePreferredLanguage } from '@/lib/language-preference';
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -14,7 +15,7 @@ import { clearReadingCaches } from "@/lib/reading-cache";
 import { type Language } from "@/lib/translations";
 import { useAccountSync } from '@/hooks/use-account-sync';
 
-const pageTitles: Record<Language, string> = { ja: "アプリ | 17占術・曼荼羅・AI相談 | アゴルメンの羅針盤", en: "Agolmen's Compass | 17 divination perspectives, mandala & AI advice", "zh-CN": "阿戈尔曼罗盘｜17种占术、曼荼罗与AI咨询", "zh-TW": "阿戈爾曼羅盤｜17種占術、曼荼羅與AI諮詢", ko: "아골멘의 나침반 | 17가지 점술·만다라·AI 상담", es: "La brújula de Agolmen | 17 perspectivas, mandala y consulta con IA", fr: "La boussole d’Agolmen | 17 perspectives, mandala et conseil IA" };
+const pageTitles: Record<Language, string> = { ja: "アプリ | 17占術・曼荼羅・AI相談 | アゴルメンの羅針盤", en: "AGOLMEN'S COMPASS | 17 divination perspectives, mandala & AI advice", "zh-CN": "阿戈尔曼罗盘｜17种占术、曼荼罗与AI咨询", "zh-TW": "阿戈爾曼羅盤｜17種占術、曼荼羅與AI諮詢", ko: "아골멘의 나침반 | 17가지 점술·만다라·AI 상담", es: "La brújula de Agolmen | 17 perspectivas, mandala y consulta con IA", fr: "La boussole d’Agolmen | 17 perspectives, mandala et conseil IA" };
 
 const description = "17占術を統合したAI診断で、自分の強みと選択の軸を確認。パーソナル曼荼羅アート、毎日の天体バイオリズム、夜のAI相談室を通じて、出生情報や目標に沿った自己探求を始められます。";
 
@@ -48,15 +49,14 @@ function Index() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [editing, setEditing] = useState(false);
   const [language, setLanguage] = useState<Language>("ja");
-  useEffect(() => { const stored = localStorage.getItem("onore-language"); if (stored && ["ja","en","zh-TW","zh-CN","ko","es","fr"].includes(stored)) { setLanguage(stored as Language); document.documentElement.lang = stored; } }, []);
+  useEffect(() => { setLanguage(readPreferredLanguage()); }, []);
   useEffect(()=>{const sync=(event:StorageEvent)=>{if(event.key==='onore-language' && event.newValue && ['ja','en','zh-TW','zh-CN','ko','es','fr'].includes(event.newValue))setLanguage(event.newValue as Language);};window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync);},[]);
   const initialLanguageRender = useRef(true);
   useEffect(() => {
     if (initialLanguageRender.current) { initialLanguageRender.current = false; return; }
     document.documentElement.lang = language;
     document.title = pageTitles[language];
-    localStorage.setItem("onore-language", language);
-    window.dispatchEvent(new CustomEvent("onore-language-change", { detail: language }));
+    savePreferredLanguage(language);
   }, [language]);
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);

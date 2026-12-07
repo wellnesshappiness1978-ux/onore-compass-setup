@@ -30,7 +30,7 @@ type Translation = typeof ja;
 export const translations: Record<Language, Translation> = {
   ja,
   en: {
-    brand: "Agolmen's Compass", subtitle: "Discover the secrets of your birth through 16 divination traditions",
+    brand: "AGOLMEN'S COMPASS", subtitle: "Discover the secrets of your birth through 17 Integrated Divination Systems",
     profileEntry: "Enter Birth Profile", step: "STEP", steps: ["Birth date & time", "Birth place", "Blood type & siblings"],
     birthDate: "Birth Date", birthTime: "Birth Time", birthPlace: "Birth Place (Prefecture)", bloodType: "Blood Type", siblingOrder: "Sibling Order",
     required: "Required", timeUnknown: "I don't know my birth time", unknown: "Unknown", selectPlace: "Select a prefecture",

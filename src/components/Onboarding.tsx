@@ -124,7 +124,7 @@ export default function Onboarding({ onComplete, language, signedIn, initialProf
             <AgolmenLogo className="size-20 object-contain" />
           </div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-primary/90">
-            Agolmen's Compass
+            AGOLMEN'S COMPASS
           </p>
           <h1 className="mt-2 font-serif text-3xl font-bold text-gradient-gold sm:text-4xl">{t.brand}</h1>
           <p className="mt-3 text-sm text-muted-foreground">

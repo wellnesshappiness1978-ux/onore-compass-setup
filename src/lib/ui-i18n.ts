@@ -5,7 +5,7 @@ type Localized = Record<Language, string>;
 const l = (ja: string, en: string, zhCN: string, zhTW: string, ko: string, es: string, fr: string): Localized => ({ ja, en, "zh-CN": zhCN, "zh-TW": zhTW, ko, es, fr });
 
 const messages = {
-  "common.brand": l("アゴルメンの羅針盤", "Agolmen's Compass", "阿戈尔曼罗盘", "阿戈爾曼羅盤", "아골멘의 나침반", "La brújula de Agolmen", "La boussole d’Agolmen"),
+  "common.brand": l("アゴルメンの羅針盤", "AGOLMEN'S COMPASS", "阿戈尔曼罗盘", "阿戈爾曼羅盤", "아골멘의 나침반", "La brújula de Agolmen", "La boussole d’Agolmen"),
   "common.referenceNotice": l("診断は自己理解のための参考情報です。健康・投資・将来の結果を保証しません。", "Readings support self-reflection and do not guarantee health, investment, or future outcomes.", "解读仅供自我理解参考，不保证健康、投资或未来结果。", "解讀僅供自我理解參考，不保證健康、投資或未來結果。", "해석은 자기이해를 위한 참고이며 건강, 투자 또는 미래 결과를 보장하지 않습니다.", "Las lecturas sirven para la reflexión y no garantizan resultados de salud, inversión o futuro.", "Les lectures favorisent la réflexion et ne garantissent aucun résultat médical, financier ou futur."),
   "common.structure": l("仕組み・背景", "Method and background", "原理与背景", "原理與背景", "원리와 배경", "Método y contexto", "Méthode et contexte"),
   "common.scope": l("読み取る範囲", "What it explores", "解读范围", "解讀範圍", "해석 범위", "Ce que l’on explore", "Ce qui est exploré"),

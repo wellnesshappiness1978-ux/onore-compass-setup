@@ -1,4 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import LanguageSelector from '@/components/LanguageSelector';
+import { useSiteLanguage } from '@/hooks/use-site-language';
+import { keepLanguageInUrl } from '@/lib/language-preference';
 import {
   Outlet,
   Link,
@@ -32,8 +35,7 @@ const pageStateCopy: Record<Language, { missing: string; missingBody: string; fa
 };
 
 function usePageStateCopy() {
-  const [language, setLanguage] = useState<Language>("ja");
-  useEffect(() => setLanguage(storedLanguage()), []);
+  const [language] = useSiteLanguage();
   return pageStateCopy[language];
 }
 
@@ -104,7 +106,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover" },
-      { name: "author", content: "Agolmen's Compass" },
+      { name: "author", content: "AGOLMEN'S COMPASS" },
       { name: "google-site-verification", content: "8fKdphvh13NflTtlLWnD8whWWMe6p0oEgxTvBOiA0KY" },
       { property: "og:site_name", content: "アゴルメンの羅針盤" },
       { property: "og:type", content: "website" },
@@ -170,11 +172,16 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const isLanding = useRouterState({ select: state => state.location.pathname === '/' || state.location.pathname === '/lp' });
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  const showLanguage = !['/', '/lp', '/try', '/app'].includes(pathname);
+  const [language, setLanguage] = useSiteLanguage();
+  useEffect(() => { keepLanguageInUrl(); }, [pathname]);
   useFontSize();
 
   return (
     <QueryClientProvider client={queryClient}>
       <PlanProvider>
+        {showLanguage && <LanguageSelector language={language} onChange={setLanguage} />}
         <div className="app-content"><Outlet /></div>
         <Toaster position="top-center" />
         {!isLanding && <LegalFooter />}
