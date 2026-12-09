@@ -28,8 +28,8 @@ export function stripScratchpad(value: unknown): unknown {
 
 export const isReasoningRejection = (e: unknown) => e instanceof Error && [400, 422].includes(Number((e as { httpStatus?: unknown }).httpStatus)) && /reasoning/i.test(e.message);
 
-/** One high-reasoning Gemini stream; once output starts, cancellation and errors never replay inference. */
-export async function* precisionText(messages: {role:'system'|'user'|'assistant';content:string}[], signal?:AbortSignal, schema?:z.ZodType, options?:{tier?:PrecisionTier;scratchpad?:boolean}) {
+/** One Gemini stream; once output starts, cancellation and errors never replay inference. */
+export async function* precisionText(messages: {role:'system'|'user'|'assistant';content:string}[], signal?:AbortSignal, schema?:z.ZodType, options?:{tier?:PrecisionTier;scratchpad?:boolean;reasoningEffort?:'low'|'medium'}) {
   const raw = schema ? {...await asSchema(schema).jsonSchema} as Record<string, unknown> : undefined;
   const scratch = raw && options?.scratchpad === false ? raw : raw ? withScratchpad(raw) : undefined;
   const format = scratch ? {type:'json_schema' as const,json_schema:{name:'precision_reading',strict:true,schema:scratch}} : undefined;
@@ -37,7 +37,7 @@ export async function* precisionText(messages: {role:'system'|'user'|'assistant'
   const precisionMessages=[...messages,...(hasScratch?[{role:'system' as const,content:SCRATCHPAD_GUIDE}]:[]),{role:'system' as const,content:FINAL_CHECK}];
   const model = PRECISION_MODELS[options?.tier ?? 'deep'];
   const open = async (reasoning: boolean) => {
-    const stream = await streamChatCompletion({model,messages:precisionMessages,...(reasoning?{reasoning:{effort:'medium' as const}}:{}),
+    const stream = await streamChatCompletion({model,messages:precisionMessages,...(reasoning?{reasoning:{effort:options?.reasoningEffort ?? 'medium'}}:{}),
       ...(format ? {response_format:format} : {})},{maxRetries:0,...(signal?{signal}:{})});
     const it = stream[Symbol.asyncIterator]();
     return { it, first: await it.next() };
@@ -58,7 +58,7 @@ export async function* precisionText(messages: {role:'system'|'user'|'assistant'
   }
   if(!complete) throw new Error('Reading did not complete');
 }
-export async function precisionObject<T>(prompt:string,schema:z.ZodType<T>,onPartial?:(value:unknown)=>void,signal?:AbortSignal,options?:{tier?:PrecisionTier;scratchpad?:boolean}) {
+export async function precisionObject<T>(prompt:string,schema:z.ZodType<T>,onPartial?:(value:unknown)=>void,signal?:AbortSignal,options?:{tier?:PrecisionTier;scratchpad?:boolean;reasoningEffort?:'low'|'medium'}) {
   let text='';
   for await(const delta of precisionText([{role:'user',content:prompt}],signal,schema,options)) {
     text+=delta;

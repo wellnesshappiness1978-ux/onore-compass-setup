@@ -38,4 +38,13 @@ describe('precision reading', () => {
     await expect((async () => { for await (const _ of precisionText([{ role: 'user', content: 'x' }])) void _; })()).rejects.toThrow('boom');
     expect(mocks.stream).toHaveBeenCalledTimes(1);
   });
+  it('sends low reasoning for consultation while other readings stay medium', async () => {
+    mocks.stream.mockReset().mockResolvedValueOnce(chunks(['相談回答'])).mockResolvedValueOnce(chunks(['鑑定回答']));
+    const consultation: string[] = [];
+    for await (const delta of precisionText([{ role: 'user', content: '仕事の相談' }], undefined, undefined, { tier: 'realtime', reasoningEffort: 'low' })) consultation.push(delta);
+    for await (const _ of precisionText([{ role: 'user', content: '個別診断' }])) void _;
+    expect(mocks.stream.mock.calls[0]?.[0]).toMatchObject({ model: 'google/gemini-4-neon', reasoning: { effort: 'low' } });
+    expect(mocks.stream.mock.calls[1]?.[0]).toMatchObject({ model: 'google/gemini-4-carbon', reasoning: { effort: 'medium' } });
+    expect(consultation.join('')).toBe('相談回答');
+  });
 });

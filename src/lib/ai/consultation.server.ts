@@ -142,7 +142,7 @@ ${consultationAnswerFormat(language)}`;
       writer.write({type:'start-step'});writer.write({type:'text-start',id});
       const history: {role:'user'|'assistant';content:string}[] = (messages as UIMessage[]).map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.parts.filter(p=>p.type==='text').map(p=>p.text ?? '').join('\n')}));
       const turn = [...history.slice(0, -1), { role: 'system' as const, content: anchor }, ...history.slice(-1)];
-      for await(const delta of precisionText([{role:'system',content:instructions},...turn],request.signal,undefined,{tier:'realtime'})) writer.write({type:'text-delta',id,delta});
+      for await(const delta of precisionText([{role:'system',content:instructions},...turn],request.signal,undefined,{tier:'realtime',reasoningEffort:'low'})) writer.write({type:'text-delta',id,delta});
       writer.write({type:'text-end',id});writer.write({type:'finish-step'});writer.write({type:'finish',finishReason:'stop'});
     },
     onEnd:async event=>{request.signal.removeEventListener('abort',onAbort);await settle?.(consultationSucceeded(event));},
