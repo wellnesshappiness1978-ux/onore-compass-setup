@@ -261,6 +261,7 @@ export default function ConsultationPanel({
           profile: targetProfile,
           ownerProfile: target ? profile : undefined,
           targetLabel,
+          ...(target ? { relationshipType: (target.relationshipType ?? '').slice(0, 30), relationship: (target.relationship ?? '').slice(0, 60) } : {}),
           goal: effectiveGoal,
           language,
           day: usageDay(),

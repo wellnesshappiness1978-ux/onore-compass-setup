@@ -27,6 +27,8 @@ export const consultationRequestSchema = z.object({
   profile: personSchema,
   ownerProfile: personSchema.optional(),
   targetLabel: z.string().trim().max(60).optional(),
+  relationshipType: z.string().trim().max(30).optional(),
+  relationship: z.string().trim().max(60).optional(),
   goal: z.string().trim().max(240).optional(),
   language: z.enum(["ja", "en", "zh-CN", "zh-TW", "ko", "es", "fr"]),
   day: z.string().date().optional(),
