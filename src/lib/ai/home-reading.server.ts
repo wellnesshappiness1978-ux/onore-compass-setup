@@ -59,7 +59,6 @@ export const essenceChapterPlan = {
 export function readingDepthDirectives(hints: string) {
   return `CROSS-ANALYSIS HINTS (computed by the app; the backbone of the portrait):
 ${hints}
-HIDDEN SCRATCHPAD: in internal_reasoning, first note the convergence point, the outward/inner gap, which essence chapter gets which lens, and the generic statements you will avoid.
 ESSENCE CHAPTERS (fixed, non-overlapping; each chapter uses only its own lens as the main axis):
 ${Object.entries(essenceChapterPlan).map(([k, v]) => `- essence.${k}: ${v}`).join("\n")}
 Each chapter flows: one everyday scene stated directly about the reader → what moves inside them in that moment → a calm way to use it. Never reuse a trait word, opening or closing phrase across the six chapters.
@@ -145,7 +144,7 @@ Nine Star reference: ${nineStars ? `honmei ${nineStars.honmei}, getsumei ${nineS
 Supplied family context: ${profile.siblingOrder || "missing"}. Supplied birth location: ${profile.birthPlace} ${profile.birthCity}; do not infer upbringing.
 The SHARED VOICE above applies to ALL fields; preserve schema, lengths and availability. Be concise: do not exceed stated lengths.
 Return only the structured object.`;
-    const reading = await precisionObject(prompt,readingSchema,onPartial,signal);
+    const reading = await precisionObject(prompt,readingSchema,onPartial,signal,{scratchpad:false});
     for (const key of approachKeys) {
       if (approachAvailability[key] === "unavailable") reading.approaches[key] = "";
     }

@@ -21,6 +21,11 @@ describe('precision reading', () => {
     mocks.stream.mockResolvedValueOnce(chunks(['{"internal_reasoning":"x","b":1}']));
     await expect(precisionObject('p', z.object({ a: z.string() }).strict())).rejects.toThrow();
   });
+  it('can omit the scratchpad for large readings', async () => {
+    mocks.stream.mockResolvedValueOnce(chunks(['{"a":"ok"}']));
+    await precisionObject('p', z.object({ a: z.string() }).strict(), undefined, undefined, { scratchpad: false });
+    expect(Object.keys(mocks.stream.mock.calls.at(-1)?.[0].response_format.json_schema.schema.properties)).toEqual(['a']);
+  });
   it('uses Carbon by default and Neon for realtime', async () => {
     mocks.stream.mockResolvedValueOnce(chunks(['a'])).mockResolvedValueOnce(chunks(['b']));
     for await (const _ of precisionText([{ role: 'user', content: 'x' }])) void _;

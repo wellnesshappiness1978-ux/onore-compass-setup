@@ -29,8 +29,9 @@ export function stripScratchpad(value: unknown): unknown {
 export const isReasoningRejection = (e: unknown) => e instanceof Error && [400, 422].includes(Number((e as { httpStatus?: unknown }).httpStatus)) && /reasoning/i.test(e.message);
 
 /** One high-reasoning Gemini stream; once output starts, cancellation and errors never replay inference. */
-export async function* precisionText(messages: {role:'system'|'user'|'assistant';content:string}[], signal?:AbortSignal, schema?:z.ZodType, options?:{tier?:PrecisionTier}) {
-  const scratch = schema ? withScratchpad({...await asSchema(schema).jsonSchema} as Record<string, unknown>) : undefined;
+export async function* precisionText(messages: {role:'system'|'user'|'assistant';content:string}[], signal?:AbortSignal, schema?:z.ZodType, options?:{tier?:PrecisionTier;scratchpad?:boolean}) {
+  const raw = schema ? {...await asSchema(schema).jsonSchema} as Record<string, unknown> : undefined;
+  const scratch = raw && options?.scratchpad === false ? raw : raw ? withScratchpad(raw) : undefined;
   const format = scratch ? {type:'json_schema' as const,json_schema:{name:'precision_reading',strict:true,schema:scratch}} : undefined;
   const hasScratch = !!scratch && SCRATCHPAD_KEY in ((scratch['properties'] as object) ?? {});
   const precisionMessages=[...messages,...(hasScratch?[{role:'system' as const,content:SCRATCHPAD_GUIDE}]:[]),{role:'system' as const,content:FINAL_CHECK}];
@@ -57,7 +58,7 @@ export async function* precisionText(messages: {role:'system'|'user'|'assistant'
   }
   if(!complete) throw new Error('Reading did not complete');
 }
-export async function precisionObject<T>(prompt:string,schema:z.ZodType<T>,onPartial?:(value:unknown)=>void,signal?:AbortSignal,options?:{tier?:PrecisionTier}) {
+export async function precisionObject<T>(prompt:string,schema:z.ZodType<T>,onPartial?:(value:unknown)=>void,signal?:AbortSignal,options?:{tier?:PrecisionTier;scratchpad?:boolean}) {
   let text='';
   for await(const delta of precisionText([{role:'user',content:prompt}],signal,schema,options)) {
     text+=delta;
