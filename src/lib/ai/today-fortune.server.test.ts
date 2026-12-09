@@ -15,7 +15,7 @@ it('streams five exact birth/date selections with no automatic retries and prese
  const partial=vi.fn();const output=await runReading(input(),partial);
  expect(output.foods.map(f=>f.recipeId)).toEqual(value.foods.map(f=>f.recipeId));expect(partial).toHaveBeenCalled();
  expect(mocks.stream.mock.calls[0]?.[1]).toMatchObject({maxRetries:0});
- expect(mocks.stream.mock.calls[0]?.[0].model).toBe('google/gemini-3.1-pro-preview');
+ expect(mocks.stream.mock.calls[0]?.[0].model).toBe('google/gemini-4-carbon');
  expect(mocks.stream.mock.calls[0]?.[0].reasoning).toEqual({effort:'high'});
 });
 it('a terminal stream failure stops after one call',async()=>{

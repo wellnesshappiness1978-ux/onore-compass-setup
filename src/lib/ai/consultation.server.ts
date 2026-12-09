@@ -140,7 +140,7 @@ Keep the four sections concise but useful (roughly 500–800 Japanese characters
       const id=crypto.randomUUID();
       writer.write({type:'start-step'});writer.write({type:'text-start',id});
       const history: {role:'user'|'assistant';content:string}[] = (messages as UIMessage[]).map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.parts.filter(p=>p.type==='text').map(p=>p.text ?? '').join('\n')}));
-      for await(const delta of precisionText([{role:'system',content:instructions},...history],request.signal)) writer.write({type:'text-delta',id,delta});
+      for await(const delta of precisionText([{role:'system',content:instructions},...history],request.signal,undefined,{tier:'realtime'})) writer.write({type:'text-delta',id,delta});
       writer.write({type:'text-end',id});writer.write({type:'finish-step'});writer.write({type:'finish',finishReason:'stop'});
     },
     onEnd:async event=>{request.signal.removeEventListener('abort',onAbort);await settle?.(consultationSucceeded(event));},
