@@ -10,9 +10,9 @@
 > the editor, so keep the branch in a working state.
 
 <!-- LOVABLE:END -->
-- Constitution: obey .lovable/research/ai-quality-constitution.md for AI work: code computes, AI interprets; no meta-disclaimers in prose; guardrails untouched unless told. Why: quality charter.
+- Obey .lovable/research/ai-quality-constitution.md for AI work: code computes, AI interprets; no prose disclaimers; keep guardrails. Why: charter.
 - Restore guests from `onore-profile`; signed-in profiles use private rows and sign-out clears the local copy. Why: preserve privacy without losing guest work.
-- First-time Standard monthly gets a 30-day trial; trialing grants only Standard. Why: honest promise.
+- First Standard monthly: 30-day trial granting Standard only. Why: honest.
 - Self-core stays free. Authenticated Stripe billing verifies owner, price, paid invoice and expiry; previews grant nothing. No webhooks. Why: protect readings and entitlements.
 - Previews grant no access; nullable consultation JSON compiles into SQL. Server-only reservations settle successful answers; owner status resolves plan/counts together; compatibility keeps separate caps. Why: prevent quota races and forged consumption.
 - Admin debug overrides: server-verified roles, 24-hour expiry, restore original membership/team caps. Why: tests keep entitlements.
