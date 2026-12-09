@@ -1,8 +1,8 @@
-import { goalDirective } from "../goal-guidance";
+import { goalDirective, goalThemes } from "../goal-guidance";
 import { precisionObject } from "./precision-reading.server";
 import { z } from "zod";
 import { getFiveElements } from "./five-elements";
-import { computeCoreLayers, coreLayersPrompt } from "./core-layers";
+import { crossAnalysisHints, computeCoreLayers, coreLayersPrompt } from "./core-layers";
 import { birthColorSpectrum } from "@/lib/birth-color-spectrum";
 import { helioPhase } from "./helio-phase";
 import { fengDirectionNames, mingGua } from "@/lib/feng-shui";
@@ -48,12 +48,33 @@ const readingSchema = z.object({
   helioGuide: z.string(),
 });
 
+export const essenceChapterPlan = {
+  outward: "主軸: 太陽・外格・表面キャラ・十二支 / 切り口: 社会での振る舞い",
+  inner: "主軸: 月・日干・本質キャラ・ソウル数 / 切り口: 心の奥の本音",
+  resilience: "主軸: 四柱推命の身強弱・十二運・九星 / 切り口: 決断の癖と立て直し方",
+  relationships: "主軸: 動物占いの群れ・人格（兄弟構成は背景のみ） / 切り口: 人間関係の距離感",
+  gift: "主軸: 数秘ライフパス・算命学・紫微斗数 / 切り口: 隠れた才能",
+  growth: "主軸: バースカラー・マヤ・インド・地球公転位相 / 切り口: 魅力の活かし方",
+} as const;
+export function readingDepthDirectives(hints: string) {
+  return `CROSS-ANALYSIS HINTS (computed by the app; the backbone of the portrait):
+${hints}
+HIDDEN SCRATCHPAD: in internal_reasoning, first note the convergence point, the outward/inner gap, which essence chapter gets which lens, and the generic statements you will avoid.
+ESSENCE CHAPTERS (fixed, non-overlapping; each chapter uses only its own lens as the main axis):
+${Object.entries(essenceChapterPlan).map(([k, v]) => `- essence.${k}: ${v}`).join("\n")}
+Each chapter flows: one everyday scene stated directly about the reader → what moves inside them in that moment → a calm way to use it. Never reuse a trait word, opening or closing phrase across the six chapters.
+INTEGRATED SYNTHESIS: grandSummary, synthesis and axisSummary use the 収束シグナル as the core of one story and use the 表と内面のギャップ to explain plainly why this strength and this sensitivity live together. Close with one decision axis tied to the 焦点メモ goal and the smallest step for tomorrow. catchphrase condenses the top convergence trait and the gap into one line.
+APPROACHES: each approaches field names one everyday moment where a person with that exact star, pillar or number shows their power; never explain terminology.
+Treat every reference note in this prompt (symbolic, non-official, not psychology) as an internal constraint only: never write such notes, 「〜として描かれます」-style third-person framing, hedges, 「たとえば」 or 「〜のように」 in any field.`;
+}
+
 export async function runReading(data: z.infer<typeof inputSchema>, onPartial?: (value: unknown) => void, signal?: AbortSignal) {
     const { profile, language } = data;
     const goalLine = data.goal?.trim() ? `\n${goalDirective(data.goal)}\nConnect strengths and cautions to this goal.` : "";
     const elements = getFiveElements(profile);
     const layers = computeCoreLayers(profile);
     const core = coreLayersPrompt(layers);
+    const hints = crossAnalysisHints(layers, { goalThemes: data.goal ? goalThemes(data.goal) : [], ...(data.subject ? { subject: data.subject } : {}), bloodType: profile.bloodType, siblingOrder: profile.siblingOrder ?? '', birthPlace: profile.birthPlace ?? '' });
     const color = birthColorSpectrum(profile);
     const helio = helioPhase(profile.birthDate);
     const gua = mingGua(profile.birthDate, profile.gender ?? "undisclosed");
@@ -79,6 +100,7 @@ Animal character: ${elements.animal ?? "unavailable"} (reference 60-day-number m
 
 FIVE CORE LAYERS (computed by the app; cite exact values, never recalculate, never fill 未算出 values):
 ${core}
+${readingDepthDirectives(hints)}
 EXTENDED ARTS (computed by the app from the birth data; cite exact values, never recalculate):
 ${extendedArtsPrompt(extended)}
 DEEPER ESSENCE BIRTH REFERENCES:

@@ -142,3 +142,54 @@ export function coreLayersPrompt(c: CoreLayers | null): string {
     `[表の顔] ${c.surface.join("・")} ／ [本音・潜在] ${c.inner.join("・")}`,
   ].join("\n");
 }
+
+// ---- Cross-analysis hints for prompts: reads computed values only, never recalculates. ----
+const EASTERN_TRAIT: Record<string, string> = { 木: "成長", 火: "表現", 土: "堅実", 金: "決断", 水: "探究" };
+const WESTERN_TRAIT: Record<string, string> = { 火: "表現", 地: "堅実", 風: "調和", 水: "共感" };
+const lifePathTrait = (n: number) => n === 11 || n === 22 || n === 33 ? "直感" : ({ 1: "決断", 8: "決断", 3: "表現", 5: "表現", 2: "調和", 6: "調和", 4: "堅実", 7: "探究", 9: "共感" } as Record<number, string>)[n] ?? null;
+const animalTrait = (group: string | null) => !group ? null : group.startsWith("EARTH") ? "堅実" : group.startsWith("MOON") ? "調和" : group.startsWith("SUN") ? "表現" : null;
+const FOCUS: Record<string, string> = {
+  work: "仕事：提案・判断・協力の場面に焦点を当てる",
+  love: "恋愛：近づき方・伝え方・距離の取り方に焦点を当てる",
+  family: "ファミリー：メンバー同士の支え合いと日々の会話に焦点を当てる",
+  health: "健康：生活のリズムと休み方に焦点を当てる（医療の判断はしない）",
+  money: "お金：お金の使い方の習慣と判断の時機に焦点を当てる（投資の保証はしない）",
+  growth: "自己成長：伸ばす強みと次の一歩に焦点を当てる",
+};
+export type HintExtras = { goalThemes?: string[]; subject?: { label: string; isSelf: boolean }; bloodType?: string; siblingOrder?: string; birthPlace?: string };
+
+export function convergenceSignals(c: CoreLayers) {
+  const votes: [string, string | null][] = [
+    ["西洋占星術・太陽", WESTERN_TRAIT[c.western.sunElement] ?? null],
+    ["西洋占星術・月", c.western.moonUncertain ? null : WESTERN_TRAIT[c.western.moonElement] ?? null],
+    ["四柱推命・日干", EASTERN_TRAIT[c.shichu.dayElement] ?? null],
+    ["干支", EASTERN_TRAIT[c.eastern.element] ?? null],
+    ["数秘術", lifePathTrait(c.numerology.lifePath)],
+    ["動物占い", animalTrait(c.animal.group)],
+  ];
+  const map = new Map<string, string[]>();
+  for (const [system, trait] of votes) if (trait) map.set(trait, [...(map.get(trait) ?? []), system]);
+  return [...map.entries()].filter(([, s]) => s.length >= 2).sort((a, b) => b[1].length - a[1].length).slice(0, 3).map(([trait, systems]) => ({ trait, systems }));
+}
+
+export function innerOuterContrasts(c: CoreLayers) {
+  return c.cross.filter(x => x.verdict.includes("ギャップ")).slice(0, 2).map(x => ({ pair: x.pair, outward: x.a, inner: x.b }));
+}
+
+export function focusMemo(extras: HintExtras) {
+  const themes = (extras.goalThemes ?? []).filter(t => t in FOCUS);
+  const who = !extras.subject || extras.subject.isSelf ? "本人（あなた）に語りかける" : `メンバー「${extras.subject.label}」について語る`;
+  const background = [extras.bloodType && `血液型${extras.bloodType}`, extras.siblingOrder && `兄弟構成${extras.siblingOrder}`, extras.birthPlace && `出生地${extras.birthPlace}`].filter(Boolean);
+  return { who, focus: themes.length ? themes.map(t => FOCUS[t]!) : ["フリー：生き方全体の判断軸に焦点を当てる"], background };
+}
+
+export function crossAnalysisHints(c: CoreLayers | null, extras: HintExtras = {}): string {
+  const memo = focusMemo(extras);
+  const conv = c ? convergenceSignals(c) : [];
+  const gaps = c ? innerOuterContrasts(c) : [];
+  return [
+    `[収束シグナル] ${conv.length ? conv.map(v => `${v.trait}（${v.systems.join("・")}）`).join(" / ") : "2つ以上の占術で重なる資質なし（各占術の個性を並べて扱う）"}`,
+    `[表と内面のギャップ] ${gaps.length ? gaps.map(g => `${g.pair}：社会の顔=${g.outward} ／ 内面=${g.inner}`).join(" | ") : "目立つギャップなし（表と内面が同じ向きで重なる）"}`,
+    `[焦点メモ] ${memo.who}。${memo.focus.join("／")}${memo.background.length ? `。象徴的な背景（性格の根拠にしない）：${memo.background.join("・")}` : ""}`,
+  ].join("\n");
+}
