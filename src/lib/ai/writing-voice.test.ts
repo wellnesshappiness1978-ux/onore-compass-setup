@@ -21,7 +21,7 @@ describe("AI writing voice", () => {
   });
 
   it("uses frank concrete conversation while retaining truthful affirmative boundaries", () => {
-    for (const rule of ["〜なんだよね", "AFFIRMATIVE EXPRESSION", "mixed screen light", "artistic symbols", "essential safety guidance", "takes priority over older tone"]) expect(supportiveWritingVoice).toContain(rule);
+    for (const rule of ["POLITE ENDINGS ONLY", "Never use casual plain-form endings such as 〜なんだよね", "AFFIRMATIVE EXPRESSION", "mixed screen light", "artistic symbols", "essential safety guidance", "takes priority over older tone"]) expect(supportiveWritingVoice).toContain(rule);
     expect(supportiveWritingVoice).not.toContain("ninth-grade");
   });
 
