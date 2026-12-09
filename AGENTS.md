@@ -10,6 +10,7 @@
 > the editor, so keep the branch in a working state.
 
 <!-- LOVABLE:END -->
+- Constitution: read .lovable/research/ai-quality-constitution.md before any AI/reading work. Deterministic code computes all divination/calendar/direction/biorhythm values; AI only interprets them. Reading prose never contains meta-disclaimers (symbolic/reference-value hedges); disclaimers live in UI. Without explicit instruction never change calculation logic, JSON schemas, UI layout, auth/DB/plans and existing caps, the target/goal bar, seven languages, mobile layout, or passing tests. Why: user-approved quality charter.
 - Restore guests from `onore-profile`; signed-in profiles use private rows and sign-out clears the local copy. Why: preserve privacy without losing guest work.
 - First-time Standard monthly gets a 30-day trial; trialing grants only Standard. Why: honest promise.
 - Self-core stays free. Authenticated Stripe billing verifies owner, price, paid invoice and expiry; previews grant nothing. No webhooks. Why: protect readings and entitlements.
