@@ -56,5 +56,5 @@
 
 - Family v2 keys are matrix/layers/friction/roadmap/directions/rhythm; versioned identity excludes old outputs. Shared family-planning drives timelines/consensus directions; 17-lens inputs retain missing values. Why: replace duplicates without asserting universal luck.
 - Effective plan resolves in SQL effective_membership_plan (active debug override > vip_whitelists email > Stripe-expiry plan); all limits and getMyMembership read it. Why: one source so whitelist/test switches apply everywhere.
-- LP at /, app at /app, /lp redirects to /; shared prices/caps. Why: introduce visitors without changing access.
-- Language: useSiteLanguage/language-preference (?lang > saved > browser); LP//try copy in site-copy/try-copy. Why: language persists.
+- LP /, app /app, /lp→/; shared prices/caps. Why: same access.
+- Language: useSiteLanguage (?lang > saved > browser); LP copy in site-copy/try-copy. Why: persists.
