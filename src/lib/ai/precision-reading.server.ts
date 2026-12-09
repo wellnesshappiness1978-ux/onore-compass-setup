@@ -36,7 +36,7 @@ export async function* precisionText(messages: {role:'system'|'user'|'assistant'
   const precisionMessages=[...messages,...(hasScratch?[{role:'system' as const,content:SCRATCHPAD_GUIDE}]:[]),{role:'system' as const,content:FINAL_CHECK}];
   const model = PRECISION_MODELS[options?.tier ?? 'deep'];
   const open = async (reasoning: boolean) => {
-    const stream = await streamChatCompletion({model,messages:precisionMessages,...(reasoning?{reasoning:{effort:'high' as const}}:{}),
+    const stream = await streamChatCompletion({model,messages:precisionMessages,...(reasoning?{reasoning:{effort:'medium' as const}}:{}),
       ...(format ? {response_format:format} : {})},{maxRetries:0,...(signal?{signal}:{})});
     const it = stream[Symbol.asyncIterator]();
     return { it, first: await it.next() };

@@ -16,7 +16,7 @@ it('streams five exact birth/date selections with no automatic retries and prese
  expect(output.foods.map(f=>f.recipeId)).toEqual(value.foods.map(f=>f.recipeId));expect(partial).toHaveBeenCalled();
  expect(mocks.stream.mock.calls[0]?.[1]).toMatchObject({maxRetries:0});
  expect(mocks.stream.mock.calls[0]?.[0].model).toBe('google/gemini-4-carbon');
- expect(mocks.stream.mock.calls[0]?.[0].reasoning).toEqual({effort:'high'});
+ expect(mocks.stream.mock.calls[0]?.[0].reasoning).toEqual({effort:'medium'});
 });
 it('a terminal stream failure stops after one call',async()=>{
  mocks.stream.mockResolvedValue((async function*(){throw new Error('offline');yield;} )());
