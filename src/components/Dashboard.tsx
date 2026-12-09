@@ -80,6 +80,7 @@ import { usePlan } from "./PlanProvider";
 import { canUseAppearance, decorationTier, appearanceStorageKey, defaultAppearance, readAppearance, readDesign, type AppearanceSelection } from "@/lib/appearance-customization";
 import { inputClass, PREFECTURES, type UserProfile } from "./Onboarding";
 import { readingFallback, useReadingFallback } from "@/lib/reading-fallback";
+import ReadingFallbackNotice from "@/components/ReadingFallbackNotice";
 import {
   dashboardTranslations,
   prefecturesRomanized,
@@ -297,7 +298,7 @@ function TorisetsuPanel({
             >
               ✧
             </div>
-            {manualFallback && !manualReading.data && <p role="status" className="mb-4 rounded-md border border-primary/30 bg-primary/10 p-3 text-xs text-primary">{readingFallback[language].note}</p>}
+            {manualFallback && !manualReading.data && <ReadingFallbackNotice className="mb-4" language={language} arriving={Boolean(manualReading.partial.manualCore)} code={manualReading.failureCode} onRetry={manualReading.retry} />}
             {manualReading.isPending && !manualFallback && <AgolmenLoading compact label={homeReadingCopy[language].loading} />}
             <div className="relative space-y-0">
               {[

@@ -48,25 +48,55 @@ export function clearReadingCaches() {
 }
 
 /** Handles split NDJSON frames and UTF-8 characters, emitting genuine arriving objects. */
+export type ReadingFailureCode = 'TIMEOUT' | 'NETWORK' | 'STREAM_UNSUPPORTED' | 'COMPAT_ERROR' | 'SERVER_ERROR' | 'INCOMPLETE';
+/** Classified reading failure so the sample notice can show a short diagnostic code. */
+export class ReadingFailure extends Error {
+  code: ReadingFailureCode;
+  constructor(code: ReadingFailureCode, message: string) { super(message); this.name = 'ReadingFailure'; this.code = code; }
+}
+export function classifyReadingError(error: unknown): ReadingFailureCode {
+  if (error instanceof ReadingFailure) return error.code;
+  if (error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError')) return 'TIMEOUT';
+  if (error instanceof TypeError) return /fetch|network|load/i.test(error.message) ? 'NETWORK' : 'COMPAT_ERROR';
+  if (error instanceof SyntaxError) return 'INCOMPLETE';
+  return 'SERVER_ERROR';
+}
+/** True when this browser can read a fetch body incrementally. */
+export function canStreamResponses(): boolean {
+  return typeof ReadableStream !== 'undefined' && typeof TextDecoder !== 'undefined' && typeof Response !== 'undefined' && 'body' in Response.prototype;
+}
+/** Handles split NDJSON frames, keep-alive pings and UTF-8 characters, emitting genuine arriving objects. */
 export async function consumeReadingStream(response: Response, onPartial: (value: unknown) => void): Promise<unknown> {
-  if (!response.ok || !response.body) throw new Error('Reading unavailable');
+  if (!response.ok) throw new ReadingFailure('SERVER_ERROR', `Reading unavailable (${response.status})`);
+  if (!response.body || typeof response.body.getReader !== 'function') throw new ReadingFailure('STREAM_UNSUPPORTED', 'Streaming body unavailable');
   const reader = response.body.getReader(), decoder = new TextDecoder();
   let pending = '', complete: unknown;
   const frame = (line: string) => {
     if (!line.trim()) return;
-    const event = JSON.parse(line);
+    let event: { type?: string; value?: unknown; message?: string };
+    try { event = JSON.parse(line); } catch { throw new ReadingFailure('INCOMPLETE', 'Malformed reading frame'); }
+    if (event.type === 'ping') return;
     if (event.type === 'partial') onPartial(event.value);
     if (event.type === 'complete') complete = event.value;
-    if (event.type === 'error') throw new Error(event.message);
+    if (event.type === 'error') throw new ReadingFailure('SERVER_ERROR', event.message ?? 'Reading failed');
   };
   while (true) {
-    const chunk = await reader.read();
+    let chunk: ReadableStreamReadResult<Uint8Array>;
+    try { chunk = await reader.read(); } catch { throw new ReadingFailure('NETWORK', 'Connection lost while reading'); }
     pending += decoder.decode(chunk.value, { stream: !chunk.done });
     const lines = pending.split('\n'); pending = lines.pop() ?? '';
     for (const line of lines) frame(line);
     if (chunk.done) break;
   }
   frame(pending);
-  if (!complete) throw new Error('Incomplete reading');
+  if (!complete) throw new ReadingFailure('INCOMPLETE', 'Incomplete reading');
   return complete;
+}
+/** Non-streaming JSON reply (`?mode=json`) for browsers that cannot read a body incrementally. */
+export async function consumeReadingJson(response: Response): Promise<unknown> {
+  if (!response.ok) throw new ReadingFailure('SERVER_ERROR', `Reading unavailable (${response.status})`);
+  let body: { type?: string; value?: unknown; message?: string };
+  try { body = await response.json(); } catch { throw new ReadingFailure('INCOMPLETE', 'Malformed reading'); }
+  if (body.type !== 'complete' || !body.value) throw new ReadingFailure('SERVER_ERROR', body.message ?? 'Reading failed');
+  return body.value;
 }

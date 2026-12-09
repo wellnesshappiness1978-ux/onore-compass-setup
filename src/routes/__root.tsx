@@ -1,3 +1,4 @@
+import "@/lib/compat";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import LanguageSelector from '@/components/LanguageSelector';
 import { useSiteLanguage } from '@/hooks/use-site-language';

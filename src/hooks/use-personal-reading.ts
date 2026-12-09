@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
-import { consumeReadingStream, readingCacheKey, readReadingCache, writeReadingCache, readingCacheEpoch } from '@/lib/reading-cache';
+import { canStreamResponses, classifyReadingError, consumeReadingJson, consumeReadingStream, type ReadingFailureCode, readingCacheKey, readReadingCache, writeReadingCache, readingCacheEpoch } from '@/lib/reading-cache';
 import { localIso } from '@/lib/day-compass';
 import type { generateHomeReading } from '@/lib/ai/home-reading.functions';
 import type { UserProfile } from '@/components/Onboarding';
@@ -17,6 +17,8 @@ const stringMap = (keys: readonly string[]) => z.object(Object.fromEntries(keys.
 const cacheSchema = z.object({ catchphrase: z.string(), essence: stringMap(essenceKeys), approaches: stringMap(approachKeys), axisSummary: z.string(), approachAvailability: z.record(z.string(), z.enum(['reference', 'context', 'unavailable'])) }).passthrough();
 type Flight = { promise: Promise<unknown>; partial?: PartialReading; listeners: Set<(p: PartialReading) => void> };
 const flights = new Map<string, Flight>();
+/** Waits 30s, 60s, then 120s between automatic attempts after a failed reading. */
+export const readingRetryDelay = (attempt: number) => [30_000, 60_000, 120_000][Math.min(attempt, 2)] ?? 120_000;
 
 export function usePersonalReading(request: Request, kind: 'full' | 'quick' = 'full', enabled = true) {
   const client = useQueryClient();
@@ -38,7 +40,7 @@ export function usePersonalReading(request: Request, kind: 'full' | 'quick' = 'f
     return () => { active = false; };
   }, [sig, kind, client]);
   const query = useQuery<Reading>({
-    queryKey: [key], enabled: Boolean(key) && enabled, staleTime: Infinity, gcTime: Infinity, retry: false, retryOnMount: false, refetchOnWindowFocus: false,
+    queryKey: [key], enabled: Boolean(key) && enabled, staleTime: Infinity, gcTime: Infinity, retry: 3, retryDelay: readingRetryDelay, retryOnMount: false, refetchOnWindowFocus: false,
     queryFn: async () => {
       // Also restore here after query eviction or a screen re-entry: no network for a completed reading.
       const schema = kind === 'full' ? cacheSchema : z.object({ catchphrase: z.string(), essence: stringMap(essenceKeys) });
@@ -52,11 +54,17 @@ export function usePersonalReading(request: Request, kind: 'full' | 'quick' = 'f
         next.promise = (async () => {
           const saved = await readCloudReading(key,schema);
           if (saved) { writeReadingCache(key,saved); return saved; }
-          const response = await fetch('/api/readings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...normalized, kind }) });
-          const value = await consumeReadingStream(response, value => {
+          const { data: auth } = await supabase.auth.getSession();
+          const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+          if (auth.session) headers['Authorization'] = `Bearer ${auth.session.access_token}`;
+          // The server also stores a signed-in result under this key, so a dropped connection is recoverable.
+          const body = JSON.stringify({ ...normalized, kind, cacheKey: key });
+          const stream = canStreamResponses();
+          const response = await fetch(stream ? '/api/readings' : '/api/readings?mode=json', { method: 'POST', headers, body });
+          const value = stream ? await consumeReadingStream(response, value => {
           next.partial = value as PartialReading;
           for (const listener of listeners) listener(next.partial);
-          });
+          }) : await consumeReadingJson(response);
           if (epoch === readingCacheEpoch()) { writeReadingCache(key,value); await saveCloudReading(key,value).catch(()=>undefined); }
           return value;
         })().finally(() => flights.delete(key));
@@ -73,5 +81,17 @@ export function usePersonalReading(request: Request, kind: 'full' | 'quick' = 'f
     flight?.listeners.add(listener);
     return () => { flight?.listeners.delete(listener); };
   }, [key, enabled, query.isFetching]);
-  return { ...query, partial: partial.key === key ? partial.value : {}, isPending: enabled && (!key || query.isPending) };
+  const { isError, refetch } = query;
+  // Returning from sleep or regaining a connection checks the saved copy first (inside queryFn), once per failure.
+  useEffect(() => {
+    if (!key || !enabled || typeof window === 'undefined') return;
+    const resume = () => { if (document.visibilityState === 'visible' && isError && !flights.has(key)) void refetch(); };
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('online', resume);
+    return () => { document.removeEventListener('visibilitychange', resume); window.removeEventListener('online', resume); };
+  }, [key, enabled, isError, refetch]);
+  useEffect(() => { if (query.error) console.warn('[reading] failed', classifyReadingError(query.error), query.error); }, [query.error]);
+  const retry = useCallback(() => { if (key && !flights.has(key)) void refetch(); }, [key, refetch]);
+  const failureCode: ReadingFailureCode | 'PENDING' | undefined = query.error ? classifyReadingError(query.error) : query.isFetching ? 'PENDING' : undefined;
+  return { ...query, retry, failureCode, partial: partial.key === key ? partial.value : {}, isPending: enabled && (!key || query.isPending) };
 }
