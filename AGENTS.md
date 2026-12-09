@@ -10,12 +10,12 @@
 > the editor, so keep the branch in a working state.
 
 <!-- LOVABLE:END -->
-- Constitution: read .lovable/research/ai-quality-constitution.md before any AI/reading work. Deterministic code computes all divination/calendar/direction/biorhythm values; AI only interprets them. Reading prose never contains meta-disclaimers (symbolic/reference-value hedges); disclaimers live in UI. Without explicit instruction never change calculation logic, JSON schemas, UI layout, auth/DB/plans and existing caps, the target/goal bar, seven languages, mobile layout, or passing tests. Why: user-approved quality charter.
+- Constitution: obey .lovable/research/ai-quality-constitution.md for AI work: code computes, AI interprets; no meta-disclaimers in prose; guardrails untouched unless told. Why: quality charter.
 - Restore guests from `onore-profile`; signed-in profiles use private rows and sign-out clears the local copy. Why: preserve privacy without losing guest work.
 - First-time Standard monthly gets a 30-day trial; trialing grants only Standard. Why: honest promise.
 - Self-core stays free. Authenticated Stripe billing verifies owner, price, paid invoice and expiry; previews grant nothing. No webhooks. Why: protect readings and entitlements.
 - Previews grant no access; nullable consultation JSON compiles into SQL. Server-only reservations settle successful answers; owner status resolves plan/counts together; compatibility keeps separate caps. Why: prevent quota races and forged consumption.
-- Admin debug overrides require server-verified roles, expire after 24 hours, and restore original membership and team caps. Why: tests must not overwrite entitlements.
+- Admin debug overrides: server-verified roles, 24-hour expiry, restore original membership/team caps. Why: tests keep entitlements.
 - The pinned administrator test-plan bar mounted in Dashboard is the only plan-switch UI; no read-only duplicate may be mounted elsewhere, and it publishes its measured height into `--preview-bar-height`. Why: one place to change plans and no layout gap where a bar was removed.
 - Preserve legacy storage, event, and ICS identifiers and use the cropped brand logo. Why: avoid lost data and watermarks.
 - Keep support owner-only; legal-content and LegalText serve all four footer/leaf documents with commerce tables. Why: private data and consistent legal text.
