@@ -21,4 +21,14 @@ it('streams five exact birth/date selections with no automatic retries and prese
 it('a terminal stream failure stops after one call',async()=>{
  mocks.stream.mockResolvedValue((async function*(){throw new Error('offline');yield;} )());
  await expect(runReading(input())).rejects.toThrow('offline');expect(mocks.stream).toHaveBeenCalledTimes(1);
+});it('skips the hidden scratchpad and ties each member hint block to today',async()=>{
+ mocks.stream.mockResolvedValue((async function*(){throw new Error('stop');yield;})());
+ const data=todayFortuneRequestSchema.parse({day,language:'ja',goal:'仕事',subject:{kind:'group',key:'g',label:'チーム'},members:[{nameKanji:'甲',nameKana:'',nameRomaji:'',birthDate:'1990-05-05',birthTime:'',birthTimeUnknown:true,birthPlace:'',birthCity:'',bloodType:'A',siblingOrder:''},{nameKanji:'乙',nameKana:'',nameRomaji:'',birthDate:'1985-11-20',birthTime:'',birthTimeUnknown:true,birthPlace:'',birthCity:'',bloodType:'',siblingOrder:''}]});
+ await expect(runReading(data)).rejects.toThrow('stop');
+ const body=JSON.stringify(mocks.stream.mock.calls[0]?.[0].messages);
+ expect(body).not.toContain('internal_reasoning');
+ expect(body).toContain('[今日の接続]');
+ expect(body).toContain('メンバー「甲」について語る');expect(body).toContain('メンバー「乙」について語る');
+ expect((body.match(/\[収束シグナル\]/g)??[]).length).toBeGreaterThanOrEqual(3);
+ expect(body).not.toContain('Symbolic reference only');
 });

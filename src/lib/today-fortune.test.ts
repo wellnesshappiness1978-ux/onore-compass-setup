@@ -49,3 +49,6 @@ describe("today fortune", () => {
     expect(todayFortuneRequestSchema.parse({ language: "ja", day: "2026-10-22", subject: { kind: "group", key: "g-1", label: "家族" }, members: [m, { ...m, nameKanji: "太郎" }] }).members).toHaveLength(2);
   });
 });
+import { cacheKey as todayCacheKey } from './today-fortune';
+import { it as itV, expect as expectV } from 'vitest';
+itV('today cache uses version 12',()=>{expectV(todayCacheKey({subject:{key:'self'},day:'2026-12-09',language:'ja'})).toMatch(/^onore-today-ai:v12:/);});

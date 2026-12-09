@@ -13,7 +13,7 @@ export function restoreSessionReadings(client: QueryClient, rows: { local_key: s
       writeReadingCache(key, row.result);
       client.setQueryDefaults([key], { staleTime: Infinity, gcTime: Infinity });
       client.setQueryData([key], row.result);
-    } else if (key.startsWith('onore-today-ai:v9:')) {
+    } else if (key.startsWith('onore-today-ai:v12:')) {
       const parsed = todayFortuneSchema.safeParse(row.result);
       const language = key.split(':')[4];
       if (parsed.success && language && ['ja','en','zh-CN','zh-TW','ko','es','fr'].includes(language)) {
