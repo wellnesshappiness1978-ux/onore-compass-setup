@@ -12,7 +12,7 @@ import { readCloudReading, saveCloudReading } from '@/lib/cloud-reading-cache';
 
 type Reading = Awaited<ReturnType<typeof generateHomeReading>>;
 type Request = { profile: UserProfile; language: Language; goal?: string; subject?: { label: string; isSelf: boolean }; group?: { name: string; members: UserProfile[] } };
-type PartialReading = { catchphrase?: string; essence?: Partial<Reading['essence']>; deeperEssence?: Partial<Reading['deeperEssence']>; approaches?: Partial<Reading['approaches']>; axisSummary?: string; manualCore?: string; manualDecision?: string; manualTiming?: string };
+type PartialReading = { primaryComplete?: boolean; catchphrase?: string; essence?: Partial<Reading['essence']>; deeperEssence?: Partial<Reading['deeperEssence']>; approaches?: Partial<Reading['approaches']>; axisSummary?: string; manualCore?: string; manualDecision?: string; manualTiming?: string };
 const stringMap = (keys: readonly string[]) => z.object(Object.fromEntries(keys.map(k => [k, z.string()])));
 const cacheSchema = z.object({ catchphrase: z.string(), essence: stringMap(essenceKeys), approaches: stringMap(approachKeys), axisSummary: z.string(), approachAvailability: z.record(z.string(), z.enum(['reference', 'context', 'unavailable'])) }).passthrough();
 type Flight = { promise: Promise<unknown>; partial?: PartialReading; listeners: Set<(p: PartialReading) => void> };
@@ -93,5 +93,8 @@ export function usePersonalReading(request: Request, kind: 'full' | 'quick' = 'f
   useEffect(() => { if (query.error) console.warn('[reading] failed', classifyReadingError(query.error), query.error); }, [query.error]);
   const retry = useCallback(() => { if (key && !flights.has(key)) void refetch(); }, [key, refetch]);
   const failureCode: ReadingFailureCode | 'PENDING' | undefined = query.error ? classifyReadingError(query.error) : query.isFetching ? 'PENDING' : undefined;
-  return { ...query, retry, failureCode, partial: partial.key === key ? partial.value : {}, isPending: enabled && (!key || query.isPending) };
+  const partialValue = partial.key === key ? partial.value : {};
+  // The core pass is final: the screen shows it as confirmed while the remaining passes arrive.
+  const primaryReady = Boolean(query.data) || partialValue.primaryComplete === true;
+  return { ...query, retry, failureCode, primaryReady, partial: partialValue, isPending: enabled && (!key || query.isPending) };
 }

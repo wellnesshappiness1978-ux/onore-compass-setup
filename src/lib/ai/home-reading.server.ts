@@ -22,7 +22,7 @@ const inputSchema = z.object({
   subject: readingSubjectSchema.optional(),
   group: readingGroupSchema.optional(),
 });
-const readingSchema = z.object({
+export const readingSchema = z.object({
   catchphrase: z.string(),
   essence: z.object({ outward: z.string(), inner: z.string(), growth: z.string(), resilience: z.string(), relationships: z.string(), gift: z.string() }),
   deeperEssence: z.object({ roots: z.string(), energy: z.string(), learning: z.string(), guidance: z.string() }),
@@ -67,7 +67,24 @@ APPROACHES: each approaches field names one everyday moment where a person with 
 Treat every reference note in this prompt (symbolic, non-official, not psychology) as an internal constraint only: never write such notes, 「〜として描かれます」-style third-person framing, hedges, 「たとえば」 or 「〜のように」 in any field.`;
 }
 
-export async function runReading(data: z.infer<typeof inputSchema>, onPartial?: (value: unknown) => void, signal?: AbortSignal) {
+/** Three parallel passes over one shared prompt; together they are exactly readingSchema. */
+export const readingPasses = {
+  primary: ['keySummary', 'grandSummary', 'synthesis', 'axisSummary', 'catchphrase', 'essence', 'manualCore', 'manualDecision', 'manualTiming', 'caution'],
+  lenses: ['approaches', 'name', 'mind', 'instinct', 'strength', 'nameFortune'],
+  depth: ['deeperEssence', 'numerologyTrial', 'astroRecovery', 'pillarsTiming', 'animalSwitch', 'colorPractice', 'helioGuide'],
+} as const satisfies Record<string, readonly (keyof z.infer<typeof readingSchema>)[]>;
+export type ReadingPassId = keyof typeof readingPasses;
+export const readingPassIds = Object.keys(readingPasses) as ReadingPassId[];
+export const readingPassSchema = (id: ReadingPassId) => readingSchema.pick(Object.fromEntries(readingPasses[id].map(k => [k, true])) as { [K in keyof z.infer<typeof readingSchema>]?: true });
+export function readingPassDirective(id: ReadingPassId) {
+  const others = readingPassIds.filter(o => o !== id).flatMap(o => readingPasses[o]);
+  return `\nTHIS PASS (${id}): the reading is written in three coordinated passes from the same inputs and CROSS-ANALYSIS HINTS. Return ONLY these fields: ${readingPasses[id].join(', ')}. The other passes write ${others.join(', ')}; anchor on the same 収束シグナル and 表と内面のギャップ so every field reads as one portrait, and never restate what those fields cover. All field contracts above still apply.`;
+}
+export type ReadingPassStore = { done: Partial<Record<ReadingPassId, Record<string, unknown>>>; save?: (id: ReadingPassId, value: Record<string, unknown>) => Promise<void> };
+/** Partial values carry `primaryComplete` once the core pass is final so the screen can drop its sample notice. */
+export const PRIMARY_COMPLETE = 'primaryComplete';
+
+export async function runReading(data: z.infer<typeof inputSchema>, onPartial?: (value: unknown) => void, signal?: AbortSignal, store?: ReadingPassStore) {
     const { profile, language } = data;
     const goalLine = data.goal?.trim() ? `\n${goalDirective(data.goal)}\nConnect strengths and cautions to this goal.` : "";
     const elements = getFiveElements(profile);
@@ -144,7 +161,7 @@ Nine Star reference: ${nineStars ? `honmei ${nineStars.honmei}, getsumei ${nineS
 Supplied family context: ${profile.siblingOrder || "missing"}. Supplied birth location: ${profile.birthPlace} ${profile.birthCity}; do not infer upbringing.
 The SHARED VOICE above applies to ALL fields; preserve schema, lengths and availability. Be concise: do not exceed stated lengths.
 Return only the structured object.`;
-    const reading = await precisionObject(prompt,readingSchema,onPartial,signal,{scratchpad:false});
+    const reading = await runPasses(prompt, onPartial, signal, store);
     for (const key of approachKeys) {
       if (approachAvailability[key] === "unavailable") reading.approaches[key] = "";
     }
@@ -152,3 +169,22 @@ Return only the structured object.`;
 }
 
 export const parseReadingInput = (input: unknown) => inputSchema.parse(input);
+
+export async function runPasses(prompt: string, onPartial?: (value: unknown) => void, signal?: AbortSignal, store?: ReadingPassStore, generate: typeof precisionObject = precisionObject) {
+  const parts: Partial<Record<ReadingPassId, Record<string, unknown>>> = {};
+  for (const id of readingPassIds) {
+    const saved = store?.done[id];
+    if (saved && readingPassSchema(id).safeParse(saved).success) parts[id] = saved;
+  }
+  const emit = () => onPartial?.({ ...parts.lenses, ...parts.depth, ...parts.primary, ...(finished.has('primary') ? { [PRIMARY_COMPLETE]: true } : {}) });
+  const finished = new Set<ReadingPassId>(readingPassIds.filter(id => parts[id]));
+  if (finished.size) emit();
+  const started = performance.now();
+  await Promise.all(readingPassIds.filter(id => !finished.has(id)).map(async id => {
+    const value = await generate(prompt + readingPassDirective(id), readingPassSchema(id), p => { parts[id] = p as Record<string, unknown>; emit(); }, signal, { scratchpad: false }) as Record<string, unknown>;
+    parts[id] = value; finished.add(id); emit();
+    console.info('[reading] pass complete', id, Math.round(performance.now() - started), 'ms');
+    await store?.save?.(id, value).catch(() => console.error('Reading pass save failed'));
+  }));
+  return readingSchema.parse({ ...parts.primary, ...parts.lenses, ...parts.depth });
+}

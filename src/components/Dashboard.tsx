@@ -166,7 +166,7 @@ function TorisetsuPanel({
   const [mode, setMode] = useState<"manual" | "compatibility">(only ?? initialMode);
   const readingFocus = useFocus();
   const manualReading = usePersonalReading({ profile, language, goal: readingFocus ? goalText(readingFocus.focus, language) : '', subject: { label: readingFocus?.label(language) ?? 'you', isSelf: !readingFocus?.member && !readingFocus?.group } }, 'full', mode === 'manual');
-  const manualFallback = useReadingFallback(mode === 'manual' && manualReading.isPending, manualReading.isError);
+  const manualFallback = useReadingFallback(mode === 'manual' && manualReading.isPending && !manualReading.primaryReady, manualReading.isError && !manualReading.primaryReady);
   const [partnerName, setPartnerName] = useState("");
   const [partnerKana, setPartnerKana] = useState("");
   const [partnerGender, setPartnerGender] = useState<UserProfile["gender"]>("undisclosed");
@@ -299,7 +299,7 @@ function TorisetsuPanel({
               ✧
             </div>
             {manualFallback && !manualReading.data && <ReadingFallbackNotice className="mb-4" language={language} arriving={Boolean(manualReading.partial.manualCore)} code={manualReading.failureCode} onRetry={manualReading.retry} />}
-            {manualReading.isPending && !manualFallback && <AgolmenLoading compact label={homeReadingCopy[language].loading} />}
+            {manualReading.isPending && !manualFallback && !manualReading.primaryReady && <AgolmenLoading compact label={homeReadingCopy[language].loading} />}
             <div className="relative space-y-0">
               {[
                 { title: t.coreTitle, body: manualReading.data?.manualCore ?? manualReading.partial.manualCore ?? (manualFallback ? readingFallback[language].manualCore : undefined), symbol: "✦" },

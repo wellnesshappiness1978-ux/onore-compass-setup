@@ -165,7 +165,7 @@ function GroupIntegratedReading({ language }: { language: Language }) {
   const name = ctx?.label(language) ?? '';
   const request = { profile: members[0] ?? ctx?.owner, language, goal: ctx ? goalText(ctx.focus, language) : '', subject: { label: name, isSelf: false }, group: { name, members } };
   const reading = usePersonalReading({ ...request, profile: request.profile ?? { nameKanji: '', nameKana: '', nameRomaji: '', birthDate: '', birthTime: '', birthTimeUnknown: true, birthPlace: '', birthCity: '', bloodType: '', siblingOrder: '', gender: 'undisclosed' } }, 'full', members.length >= 2);
-  const fallback = useReadingFallback(members.length >= 2 && reading.isPending, reading.isError);
+  const fallback = useReadingFallback(members.length >= 2 && reading.isPending && !reading.primaryReady, reading.isError && !reading.primaryReady);
   if (members.length < 2) return null;
   const live = reading.data?.axisSummary ?? reading.partial.axisSummary;
   const text = live ?? (fallback ? readingFallback[language].axisSummary : undefined);

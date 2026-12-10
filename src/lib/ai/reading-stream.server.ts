@@ -4,6 +4,7 @@ export async function handleReadingStream(request: Request) {
   try { input = await request.json(); } catch { return new Response('Invalid reading', { status: 400 }); }
   const kind = typeof input === 'object' && input !== null && 'kind' in input ? input.kind : null;
   if (kind !== 'full' && kind !== 'quick' && kind !== 'today') return new Response('Invalid reading', { status: 400 });
+  const ownerPromise = verifiedCacheOwner(request, input);
   let run: (onPartial: (value: unknown) => void, signal: AbortSignal) => Promise<unknown>;
   try {
     if (kind === 'today') {
@@ -17,10 +18,15 @@ export async function handleReadingStream(request: Request) {
     } else {
       const module = await import('./home-reading.server');
       const data = module.parseReadingInput(input);
-      run = (onPartial, signal) => module.runReading(data, onPartial, signal);
+      // Completed passes are saved separately so a retry only generates the missing ones.
+      run = async (onPartial, signal) => {
+        const owner = await ownerPromise;
+        const store = owner ? await loadPassStore(owner) : undefined;
+        return module.runReading(data, onPartial, signal, store);
+      };
     }
   } catch { return new Response('Invalid profile', { status: 400 }); }
-  const owner = await verifiedCacheOwner(request, input);
+  const owner = await ownerPromise;
   const jsonMode = new URL(request.url).searchParams.get('mode') === 'json';
   // Generation is detached from the client connection so a dropped phone still gets a saved result.
   const shared = owner ? inflight.get(owner.identity) : undefined;
@@ -92,4 +98,29 @@ async function saveServerReading(owner: Owner, value: unknown) {
   const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(owner.cacheKey))), v => v.toString(16).padStart(2, '0')).join('');
   const { error } = await supabaseAdmin.from('reading_device_cache').upsert({ user_id: owner.userId, cache_key: digest, local_key: owner.cacheKey, result: JSON.parse(JSON.stringify(value)), updated_at: new Date().toISOString() });
   if (error) throw error;
+}
+
+const passKey = (owner: Owner) => `onore-reading-parts:${owner.cacheKey}`;
+async function passDigest(owner: Owner) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(passKey(owner)))), v => v.toString(16).padStart(2, '0')).join('');
+}
+/** Server-only partial pass record; its `onore-reading-parts:` prefix is never restored as a finished reading. */
+async function loadPassStore(owner: Owner) {
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const cache_key = await passDigest(owner);
+  let done: Record<string, Record<string, unknown>> = {};
+  let chain: Promise<void> = Promise.resolve();
+  try {
+    const { data } = await supabaseAdmin.from('reading_device_cache').select('result').eq('user_id', owner.userId).eq('cache_key', cache_key).maybeSingle();
+    if (data?.result && typeof data.result === 'object' && !Array.isArray(data.result)) done = { ...(data.result as Record<string, Record<string, unknown>>) };
+  } catch { /* start fresh */ }
+  return {
+    done,
+    // Writes are chained so a slower earlier upsert never overwrites a later superset.
+    save: (id: string, value: Record<string, unknown>) => (chain = chain.then(async () => {
+      done = { ...done, [id]: value };
+      const { error } = await supabaseAdmin.from('reading_device_cache').upsert({ user_id: owner.userId, cache_key, local_key: passKey(owner), result: JSON.parse(JSON.stringify(done)), updated_at: new Date().toISOString() });
+      if (error) throw error;
+    })),
+  };
 }
