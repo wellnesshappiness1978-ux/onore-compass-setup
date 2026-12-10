@@ -9,7 +9,7 @@ import ShareCardButton from "./ShareCardButton";
 import { AgolmenLoading, AgolmenLogo } from "./AgolmenSpiral";
 import { NautilusIcon } from './NautilusIcon';
 import { AppearanceMotif } from './AppearanceMotif';
-import { useEffect, useRef, useState, type ReactNode, type CSSProperties, type TouchEvent as ReactTouchEvent } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type CSSProperties, type TouchEvent as ReactTouchEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { usePersonalReading } from "@/hooks/use-personal-reading";
 import {
@@ -35,12 +35,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import ConsultationPanel from "@/components/ConsultationPanel";
-import NineStarsPanel from "@/components/NineStarsPanel";
-import SettingsPanel from "@/components/SettingsPanel";
 import DebugPlanSwitcher from "@/components/DebugPlanSwitcher";
-import TeamStudio from "@/components/team/TeamStudio";
-import BusinessFeaturePreview from "@/components/BusinessFeaturePreview";
 import LanguageSelector from "@/components/LanguageSelector";
 import { type DesignMode, type Plan } from "@/lib/design-modes";
 import { canManageDebugPlan, getMyMembership } from "@/lib/membership.functions";
@@ -61,7 +56,6 @@ import TodayGuide from "./TodayGuide";
 import HeaderBgm from "./HeaderBgm";
 import { createDialogSwipeHandlers } from './dialog-swipe';
 import SessionPrefetch from './SessionPrefetch';
-import DeepCompatibilityReport from './DeepCompatibilityReport';
 import { hasDeepCompatibility, planBenefitsCopy } from '@/lib/plan-benefits';
 import { billingCopy } from '@/lib/billing-copy';
 import type { DeepReport } from '@/lib/deep-compatibility.functions';
@@ -81,6 +75,20 @@ import { canUseAppearance, decorationTier, appearanceStorageKey, defaultAppearan
 import { inputClass, PREFECTURES, type UserProfile } from "./Onboarding";
 import { readingFallback, useReadingFallback } from "@/lib/reading-fallback";
 import ReadingFallbackNotice from "@/components/ReadingFallbackNotice";
+// Tab-only screens load on first visit (and are warmed when the browser is idle) to keep startup light.
+const loadConsultation = () => import("@/components/ConsultationPanel");
+const loadArt = () => import("@/components/NineStarsPanel");
+const loadSettings = () => import("@/components/SettingsPanel");
+const loadTeam = () => import("@/components/team/TeamStudio");
+const loadFamily = () => import("@/components/BusinessFeaturePreview");
+const loadDeepCompatibility = () => import("./DeepCompatibilityReport");
+const ConsultationPanel = lazy(loadConsultation);
+const NineStarsPanel = lazy(loadArt);
+const SettingsPanel = lazy(loadSettings);
+const TeamStudio = lazy(loadTeam);
+const BusinessFeaturePreview = lazy(loadFamily);
+const DeepCompatibilityReport = lazy(loadDeepCompatibility);
+const tabModules = [loadConsultation, loadArt, loadSettings, loadTeam, loadFamily, loadDeepCompatibility];
 import {
   dashboardTranslations,
   prefecturesRomanized,
@@ -853,6 +861,15 @@ export default function Dashboard({ profile, onEdit, onProfileChange, language, 
     if (next) goToTab(next);
   };
   const [dialogTouchHandlers] = useState(() => createDialogSwipeHandlers(() => setModal(null)));
+  useEffect(() => {
+    const warm = () => { for (const load of tabModules) void load().catch(() => undefined); };
+    const idle = 'requestIdleCallback' in window ? window.requestIdleCallback.bind(window) : undefined;
+    // Wait for the page load event so warming never competes with the first screen.
+    let timer: number | undefined;
+    const schedule = () => { timer = window.setTimeout(() => { if (idle) idle(warm, { timeout: 4000 }); else warm(); }, 1500); };
+    if (document.readyState === 'complete') schedule(); else window.addEventListener('load', schedule, { once: true });
+    return () => { window.removeEventListener('load', schedule); if (timer) window.clearTimeout(timer); };
+  }, []);
 
 
   return (
@@ -934,6 +951,7 @@ export default function Dashboard({ profile, onEdit, onProfileChange, language, 
                 {navigation.find((n) => n.id === id)?.label}
               </h2>
             </div>
+            <Suspense fallback={<AgolmenLoading compact label={homeReadingCopy[language].loading} />}>
             {id === "traits" ? (
               <FocusedTraits language={language} plan={previewPlan} onUpgrade={() => { setTab("settings"); window.scrollTo({ top: 0, behavior: "smooth" }); }} render={(p, title, goal, isSelf) => <SelfCoreCard experienceOnly profile={p} title={title} goal={goal} language={language} {...(isSelf ? { onProfileChange } : {})} onDiagnosis={() => undefined} currentPlan={previewPlan} {...(devOverrideEnabled ? { onSelectPlan: selectTestPlan } : {})} />} />
             ) : id === "today" ? (
@@ -995,6 +1013,7 @@ export default function Dashboard({ profile, onEdit, onProfileChange, language, 
                 onEdit={() => setModal("profile")}
               /></>
             ) : null}
+            </Suspense>
           </section>
         ))}
       </main>

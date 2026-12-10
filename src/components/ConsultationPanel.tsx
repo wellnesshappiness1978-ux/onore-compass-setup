@@ -40,7 +40,7 @@ import { planBenefitsCopy } from '@/lib/plan-benefits';
 import { teamCopy } from "@/lib/team-copy";
 import type { Language } from "@/lib/translations";
 import type { UserProfile } from "./Onboarding";
-import compassAvatar from "@/assets/onore-ai-compass.png";
+import compassAvatar from "@/assets/onore-ai-compass.webp";
 import ConsultationVoice from "./ConsultationVoice";
 import { MANUAL_PARTNER_ID, MANUAL_CONSULT_EVENT } from "@/lib/consultation-targets";
 import { listTeamMembers } from "@/lib/team-members.functions";

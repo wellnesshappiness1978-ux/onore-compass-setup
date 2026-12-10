@@ -10,7 +10,7 @@ import { getPlanConsultationLimit } from '@/lib/plan-usage';
 import cover from '@/assets/lp-compass-universe.jpg';
 import logoAsset from '@/assets/agolmen-v10-compass-final.png.asset.json';
 const logo = logoAsset.url;
-import mandala from '@/assets/mandala-base-vivid.jpg';
+import mandala from '@/assets/mandala-lp-display.webp';
 import food from '@/assets/dish-bamboo-rice.jpg';
 import './lp.css';
 import LanguageSelector from '@/components/LanguageSelector';

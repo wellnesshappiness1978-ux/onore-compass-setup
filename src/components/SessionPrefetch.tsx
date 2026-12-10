@@ -46,9 +46,12 @@ export default function SessionPrefetch({ signedIn, actualPlan, language }: { si
         })(),
       ]);
     };
-    void warm();
+    // Runs after the first screen paints; completed readings still restore from their own hooks immediately.
+    const idle = 'requestIdleCallback' in window ? window.requestIdleCallback.bind(window) : undefined;
+    const timer = idle ? undefined : window.setTimeout(() => void warm(), 800);
+    if (idle) idle(() => void warm(), { timeout: 1500 });
     window.addEventListener(CLOUD_SYNC_EVENT,warm);
-    return () => { active=false; window.removeEventListener(CLOUD_SYNC_EVENT,warm); };
+    return () => { active=false; if (timer) window.clearTimeout(timer); window.removeEventListener(CLOUD_SYNC_EVENT,warm); };
   }, [signedIn,client,bookmarks]);
   return null;
 }
