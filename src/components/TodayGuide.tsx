@@ -45,6 +45,7 @@ import { recipeImage } from "@/lib/recipe-images";
 import { groupBirthPalette } from '@/lib/group-palette';
 import DailyLuckyColor from './DailyLuckyColor';
 import { monthlyLuckyValue } from '@/lib/monthly-lucky';
+import { biorhythmListedMembers, todayBiorhythmLabels, type BiorhythmSubject } from '@/lib/today-biorhythm-copy';
 
 // Deterministic reference values from birth date and today's calendar; not verified readings or predictions.
 type Pair = { ja: string; en: string };
@@ -62,8 +63,8 @@ export const todayTitles: Record<TodayFeature, Pair> = {
   monthlyLucky: P("今月の3ラッキー", "This month's three lucky picks"),
   directionExtended: P("吉方位（生まれ持った方位タイプと今年の方位）", "Birth direction type & this year's direction"),
   helio: P("地球暦から読み解く", "Reading the Earth Calendar"),
-  biorhythm365: P("個人・ファミリーのバイオリズム", "Personal & family biorhythm"),
-  familyRoadmap: P("ファミリーの365日ロードマップとバイオリズム", "Family 365-day roadmap & biorhythm"),
+  biorhythm365: P("バイオリズム", "Biorhythm"),
+  familyRoadmap: P("年間ロードマップとバイオリズム", "Annual roadmap & biorhythm"),
 };
 const titles = todayTitles;
 export const todayNotifyEmoji: Partial<Record<TodayFeature, string>> = { decision: "💡", starPath: "✨", dailyLucky: "🎨", direction: "🧭", helio: "🌍", shopping: "🛍️", health: "🌿", monthlyLucky: "🌸", directionExtended: "🧭", relations: "🤝", biorhythm365: "📈", familyRoadmap: "👨‍👩‍👧" };
@@ -128,6 +129,16 @@ export default function TodayGuide({ profile, language, plan, signedIn, onUpgrad
   const names = teamCopy[language].planNames;
   const benefit = todayBenefitCopy[language];
   const focus = useFocus();
+  const biorhythmSubject: BiorhythmSubject = focus?.group
+    ? { kind: "group", label: focus.label(language) }
+    : focus?.member
+      ? { kind: "member", label: focus.label(language) }
+      : { kind: "self", label: "" };
+  const biorhythmLabels = todayBiorhythmLabels(language, biorhythmSubject);
+  const rhythmMembers = biorhythmListedMembers(biorhythmSubject, focus?.group?.members ?? []);
+  const titleFor = (feature: TodayFeature) => feature === "biorhythm365"
+    ? biorhythmLabels.biorhythm
+    : feature === "familyRoadmap" ? biorhythmLabels.roadmap : L(titles[feature]);
   const [recipeIndex, setRecipeIndex] = useState<number | null>(null);
   const [today, setToday] = useState(() => new Date());
   useEffect(() => { const id = setInterval(() => setToday(old => localIso(old) === localIso(new Date()) ? old : new Date()), 30_000); return () => clearInterval(id); }, []);
@@ -347,7 +358,7 @@ export default function TodayGuide({ profile, language, plan, signedIn, onUpgrad
     biorhythm365: {
       notify: `${ja ? "今日のバイオリズム" : "Today's biorhythm"} ${Math.round(rhythm.total)}`,
       body: yearCurve.length ? <>
-        <svg viewBox={`0 0 ${yearCurve.length} 100`} preserveAspectRatio="none" className="h-28 w-full" role="img" aria-label={titles.biorhythm365[ja ? "ja" : "en"]}>
+        <svg viewBox={`0 0 ${yearCurve.length} 100`} preserveAspectRatio="none" className="h-28 w-full" role="img" aria-label={biorhythmLabels.biorhythm}>
           <line x1="0" x2={yearCurve.length} y1="50" y2="50" className="stroke-primary/25" strokeWidth="0.6" />
           <polyline fill="none" className="stroke-primary" strokeWidth="1.4" vectorEffect="non-scaling-stroke" points={yearCurve.map((v, d) => `${d},${100 - v}`).join(" ")} />
           <line x1={dayIdx} x2={dayIdx} y1="0" y2="100" className="stroke-destructive" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
@@ -357,14 +368,12 @@ export default function TodayGuide({ profile, language, plan, signedIn, onUpgrad
       </> : <p className="text-sm">{ja ? "生年月日を登録すると表示されます。" : "Add your birth date to see this."}</p>,
     },
     familyRoadmap: {
-      notify: ja ? "ファミリーの今日のリズムを確認しましょう" : "Check your family's rhythm today",
+      notify: biorhythmLabels.roadmapNotify,
       body: <>
         {map ? <div className="max-w-full overflow-x-auto"><div className="min-w-[520px] text-[10px]">
           <div className="grid grid-cols-[56px_repeat(12,1fr)] gap-0.5 text-muted-foreground"><span />{monthLabels.map((m, i) => <span key={i} className={`text-center ${i === today.getMonth() ? "font-bold text-primary" : ""}`}>{m}</span>)}</div>
           {(Object.keys(phases) as Phase[]).map((ph) => <div key={ph} className="mt-1 grid grid-cols-[56px_repeat(12,1fr)] items-center gap-0.5"><span>{L(phases[ph])}</span>{monthLabels.map((m, i) => <span key={i} className={`h-4 rounded-sm ${map[ph].includes(i) ? (ph === "defend" ? "bg-muted-foreground/50" : "bg-champagne-gradient") : "bg-primary/5"}`} />)}</div>)}
         </div></div> : <p className="text-sm">{ja ? "生年月日を登録すると表示されます。" : "Add your birth date to see this."}</p>}
-        <p className="mt-3 text-xs text-primary">{ja ? "ファミリーの今日のバイオリズム" : "Family biorhythm today"}</p>
-        {members.length ? <ul className="mt-1 grid gap-1 text-sm sm:grid-cols-2">{members.map((m) => { const v = Math.round(personal(m.birthDate, today).total); return <li key={m.id} className="flex items-center gap-2"><span className="min-w-0 flex-1 truncate">{m.name}</span><span className="h-1.5 w-20 rounded-full bg-primary/10"><span className="block h-full rounded-full bg-primary" style={{ width: `${v}%` }} /></span><span className="w-7 text-right">{v}</span></li>; })}</ul> : <p className="text-sm">{ja ? "ファミリータブでメンバーを登録すると一覧になります。" : "Add members in the Family tab to list them."}</p>}
       </>,
     },
   };
@@ -388,6 +397,10 @@ export default function TodayGuide({ profile, language, plan, signedIn, onUpgrad
       <p className="text-sm leading-7">{fortune.data.monthly.outlook}</p>
     </div> : <TodayInsight state={fortune} language={language} />,
   };
+  const groupRhythmList = <div data-biorhythm-member-list className="mt-5 border-t border-primary/20 pt-4">
+    <h4 className="font-serif text-sm text-primary">{biorhythmLabels.membersToday}</h4>
+    {rhythmMembers.length ? <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-2">{rhythmMembers.map((m) => { const v = Math.round(personal(m.birthDate, today).total); return <li key={m.id} className="flex items-center gap-2"><span className="min-w-0 flex-1 truncate">{m.nickname || m.name}</span><span className="h-1.5 w-20 rounded-full bg-primary/10"><span className="block h-full rounded-full bg-primary" style={{ width: `${v}%` }} /></span><span className="w-7 text-right">{v}</span></li>; })}</ul> : <p className="mt-2 text-sm">{biorhythmLabels.noMembers}</p>}
+  </div>;
   if (focus?.group) {
     const group = focus.group;
     const each = (render: (p: UserProfile) => ReactNode) => <div className="space-y-3">{group.members.map(m => <details key={m.id} className="border-t border-primary/25 pt-3"><summary className="cursor-pointer font-serif text-primary">{m.nickname || m.name}</summary><div className="mt-3">{render(memberToProfile(m))}</div></details>)}</div>;
@@ -395,7 +408,7 @@ export default function TodayGuide({ profile, language, plan, signedIn, onUpgrad
     content.directionExtended = { notify: access.action, body: each(p => <FengShuiGuide profile={p} date={today} language={language} />) };
     content.direction = { ...content.direction, body: each(p => <KyuseiDirections profile={p} date={today} language={language} />) };
     content.helio = { ...content.helio, body: <>{rangeBanner}{each(p => <><DayCompass dialOnly rangeDays={helioRangeDays[plan]} profile={p} language={language} plan={plan} onUpgrade={onUpgrade} /><HelioCalendar hideDirections date={today} profile={p} plan={plan} language={language} onUpgrade={onUpgrade} /></>)}</> };
-    content.familyRoadmap = { ...content.familyRoadmap, body: each(p => <DayCompass rangeDays={helioRangeDays[plan]} profile={p} language={language} plan={plan} onUpgrade={onUpgrade} />) };
+    content.familyRoadmap = { ...content.familyRoadmap, body: <>{each(p => <DayCompass rangeDays={helioRangeDays[plan]} profile={p} language={language} plan={plan} onUpgrade={onUpgrade} />)}{groupRhythmList}</> };
   }
   // One-line personal teasers for locked cards, computed from the user's own reference values.
   const hour = 9 + ([...birth].reduce((a, ch) => a + (Number(ch) || 0), 0) + dayIdx) % 9;
@@ -409,17 +422,17 @@ export default function TodayGuide({ profile, language, plan, signedIn, onUpgrad
     biorhythm365: birth ? (ja ? `${peak + 1}月は参考モデルの月平均が高めです。` : `${monthLabels[peak]} has a higher modeled monthly mean.`) : undefined,
     monthlyLucky: access.action + ' · ' + access.reason,
     directionExtended: gua ? (ja ? `あなたは${gua.group === "east" ? "東四命" : "西四命"}タイプ。` : `You are ${gua.group === "east" ? "East" : "West"} group.`) : (ja ? `${stars.year}年のあなたの大開運方位が分かります。` : `See your ${stars.year} favorable direction.`),
-    familyRoadmap: map ? (ja ? `今年の攻め月は${map.attack.slice(0, 2).map((m) => `${m + 1}月`).join("・")}。` : `Advance months: ${map.attack.slice(0, 2).map((m) => monthLabels[m]).join(", ")}.`) : undefined,
+    familyRoadmap: biorhythmSubject.kind === "group" ? biorhythmLabels.lockedRoadmap : map ? (ja ? `今年の攻め月は${map.attack.slice(0, 2).map((m) => `${m + 1}月`).join("・")}。` : `Advance months: ${map.attack.slice(0, 2).map((m) => monthLabels[m]).join(", ")}.`) : biorhythmLabels.lockedRoadmap,
   };
 
   content.biorhythm365 = { ...content.biorhythm365, body: <>
     <p data-share-exclude className="mb-2 text-xs text-muted-foreground">{ja ? `閲覧できる期間：${rangeLabel}` : `Browsing range: ${rangeLabel}`}</p>
-    <p className="mb-2 text-xs text-primary">{access.rhythm}</p><h4 className="mb-1 font-serif text-sm text-primary">{focus?.label(language)} · {titles.biorhythm365[ja ? "ja" : "en"]}</h4>
+    <p className="mb-2 text-xs text-primary">{access.rhythm}</p><h4 className="mb-1 font-serif text-sm text-primary">{biorhythmLabels.biorhythm}</h4>
     {content.biorhythm365.body}
-    <h4 className="mb-1 mt-5 border-t border-primary/20 pt-4 font-serif text-sm text-primary">{ja ? "ファミリーのロードマップとバイオリズム" : "Family roadmap & biorhythm"}</h4>
+    <h4 className="mb-1 mt-5 border-t border-primary/20 pt-4 font-serif text-sm text-primary">{biorhythmLabels.roadmap}</h4>
     {planOrder.indexOf(plan) >= planOrder.indexOf(familyRoadmapMin) ? <div data-today-share="familyRoadmap">{content.familyRoadmap.body}</div> : (
       <div data-share-exclude className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/25 p-3 text-sm">
-        <span>{teaser.familyRoadmap ?? (ja ? "ファミリーの1年の流れを一緒に見られます。" : "See your family's year together.")}</span>
+        <span>{teaser.familyRoadmap ?? biorhythmLabels.lockedRoadmap}</span>
         <span className="flex gap-2"><Button size="sm" variant="outline" className="border-primary/40" onClick={() => setSample("familyRoadmap")}>{ja ? "サンプルを見る" : "See sample"}</Button><Button size="sm" variant="champagne" onClick={onUpgrade}>{ja ? "プランを見る" : "See plans"}</Button></span>
       </div>)}
   </> };
@@ -443,7 +456,7 @@ export default function TodayGuide({ profile, language, plan, signedIn, onUpgrad
     if (message) sections.push({ id: 'message', title: ja ? '本日のメッセージ' : "Today's message", text: stripSystemLines(readingElementText(message)) });
     for (const feature of [...todayFeatures.map(f => f.id), 'directionExtended' as const, 'familyRoadmap' as const]) {
       const elements = root.querySelectorAll(`[data-today-share="${feature}"]`);
-      if (elements.length) sections.push({ id: feature, title: L(titles[feature]), text: stripSystemLines(Array.from(elements).map(readingElementText).join('\n\n')) });
+      if (elements.length) sections.push({ id: feature, title: titleFor(feature), text: stripSystemLines(Array.from(elements).map(readingElementText).join('\n\n')) });
     }
     if (fortune.data) {
       const f = fortune.data;
@@ -458,7 +471,7 @@ export default function TodayGuide({ profile, language, plan, signedIn, onUpgrad
       const fc = flowerCopy[language], fl = flowerPick.flower;
       sections.push({ id: 'luckyFlower', feature: 'monthlyLucky', image: fl.image, title: `${flowerPick.group ? fc.group : fc.title}：${fl.name[language]}`, text: `${fc.meaning}：${fl.meaning[language]}\n${fc.reason(flowerPick)}\n${fc.action(flowerPick)}` });
     }
-    setShareSections(withLockedSections(unlockedShareSections(plan, sections), todayFeatures.map(f => ({ id: f.id, title: L(titles[f.id]), open: canUseToday(plan, f.id) }))));
+    setShareSections(withLockedSections(unlockedShareSections(plan, sections), todayFeatures.map(f => ({ id: f.id, title: titleFor(f.id), open: canUseToday(plan, f.id) }))));
   };
   const shareData = {
     kicker: ja ? '今日の占い' : "Today's guide", title: iso, score: 0,
@@ -496,12 +509,12 @@ export default function TodayGuide({ profile, language, plan, signedIn, onUpgrad
         const Icon = icons[id];
         const lucky = id === "dailyLucky" && open;
         return (<Fragment key={id}>
-          <TodayCard id={`today-${id}`} className={lucky ? "lucky-readable shadow-champagne" : ""} title={L(titles[id])} summary={
+          <TodayCard id={`today-${id}`} className={lucky ? "lucky-readable shadow-champagne" : ""} title={titleFor(id)} summary={
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
-              <h3 className="flex min-w-0 items-start gap-2 font-serif text-lg text-foreground"><span className="text-primary">{i + 1}.</span><Icon className="mt-1 size-4 shrink-0 text-primary" /><span className={`min-w-0 break-words ${lucky ? "font-semibold" : ""}`}>{L(titles[id])}</span></h3>
+              <h3 className="flex min-w-0 items-start gap-2 font-serif text-lg text-foreground"><span className="text-primary">{i + 1}.</span><Icon className="mt-1 size-4 shrink-0 text-primary" /><span className={`min-w-0 break-words ${lucky ? "font-semibold" : ""}`}>{titleFor(id)}</span></h3>
               {!open && <span className="shrink-0 rounded-md border border-primary/30 px-2 py-0.5 text-[10px] text-primary">{names[min]}+</span>}
             </div>}>
-            {open ? <><div data-today-share={id}>{content[id].body}{id === "starPath" || id === "helio" ? renderDepth(id) : id === "biorhythm365" ? <>{canReadThreeWaves(plan) ? renderDepth("biorhythm") : <div data-share-exclude className="mt-3 border-t border-primary/25 pt-3"><p className="text-sm text-primary">{access.waves}</p><Button variant="outline" onClick={onUpgrade}><LockKeyhole className="size-4" />{access.plans}</Button></div>}{renderDepth("family")}</> : null}</div></> : (
+            {open ? <><div data-today-share={id}>{content[id].body}{id === "starPath" || id === "helio" ? renderDepth(id) : id === "biorhythm365" ? <>{canReadThreeWaves(plan) ? renderDepth("biorhythm") : <div data-share-exclude className="mt-3 border-t border-primary/25 pt-3"><p className="text-sm text-primary">{access.waves}</p><Button variant="outline" onClick={onUpgrade}><LockKeyhole className="size-4" />{access.plans}</Button></div>}{biorhythmSubject.kind === "group" ? renderDepth("family") : null}</> : null}</div></> : (
               <div className="relative overflow-hidden rounded-md border border-primary/20 p-3">
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-champagne-gradient opacity-10 blur-sm" />
                 <div className="relative flex flex-col items-center gap-2 text-center">
@@ -515,7 +528,7 @@ export default function TodayGuide({ profile, language, plan, signedIn, onUpgrad
                 </div>
               </div>
             )}
-            <FeatureNotifySwitch id={id} title={`${notifyEmoji[id] ?? "🧭"} ${L(titles[id])}`} body={content[id].notify} language={language} disabled={!open} color={id === "dailyLucky" ? luckyHex : undefined} />
+            <FeatureNotifySwitch id={id} title={`${notifyEmoji[id] ?? "🧭"} ${titleFor(id)}`} body={content[id].notify} language={language} disabled={!open} color={id === "dailyLucky" ? luckyHex : undefined} />
           </TodayCard>
           {id === "helio" && <TodayReminders kind="evening" language={language} plan={plan} onUpgrade={onUpgrade} />}
         </Fragment>);
@@ -524,7 +537,7 @@ export default function TodayGuide({ profile, language, plan, signedIn, onUpgrad
       <Dialog open={recipe !== null} onOpenChange={v => { if (!v) setRecipeIndex(null); }}><DialogContent className="max-h-[85dvh] w-[calc(100%-1.5rem)] max-w-lg min-w-0 overflow-x-hidden overflow-y-auto border-primary/35 bg-card text-foreground [overflow-wrap:anywhere]"><DialogHeader className="text-left"><DialogTitle className="flex items-center gap-2 font-serif text-primary"><ChefHat className="size-5 shrink-0" />{recipe?.name}</DialogTitle><DialogDescription className="sr-only">{servingsLabel[language]}</DialogDescription></DialogHeader>{recipe && <div className="space-y-5 text-left">{recipeIndex !== null && <img src={recipeImage(dailyRecipes[recipeIndex]?.id)} alt={recipe.name} loading="lazy" width={1024} height={640} className="w-full rounded-md border border-primary/25 object-cover shadow-champagne" />}{selectedRecipe && <section className="rounded-md border border-primary/30 bg-primary/5 p-3"><h3 className="font-serif text-sm text-primary">{recipeLabels[language].why}</h3><p className="mt-1 text-sm leading-7">{recipeReason({ language, dayElement: el, dishElement: selectedRecipe.element, season: selectedRecipe.season, rhythm: selectedRecipe.rhythm, birthDate: profile.birthDate })}</p></section>}<section className="recipe-ingredients"><h3 className="mb-2 text-center font-serif text-primary">{benefit.ingredients}</h3><ul className="space-y-1 text-sm">{recipe.ingredients.map(item => <li key={item} className="border-b border-primary/10 py-1">{item}</li>)}</ul></section><section><h3 className="mb-2 font-serif text-primary">{benefit.steps}</h3><ol className="list-decimal space-y-3 pl-5 text-sm leading-7">{cleanRecipeSteps(recipe.steps).map((step, i) => <li key={i}><RecipeStep text={step} /></li>)}</ol></section><section className="rounded-md border border-primary/35 bg-background/60 p-3 shadow-champagne"><h3 className="font-serif text-primary">{recipeLabels[language].luck}</h3><p className="mt-2 text-sm leading-7">{recipe.luck}</p><p className="mt-3 text-sm leading-6 text-muted-foreground">{recipe.quickChoice}</p></section><p className="border-t border-primary/15 pt-2 text-xs leading-5 text-muted-foreground">{servingsLabel[language]} · {benefit.recipeNote}</p></div>}<Button variant="outline" onClick={() => setRecipeIndex(null)}>{benefit.close}</Button></DialogContent></Dialog>
       <Dialog open={sample !== null} onOpenChange={(v) => !v && setSample(null)}>
         <DialogContent className="max-h-[90dvh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-lg border-primary/35 sm:max-w-lg">
-          <DialogHeader className="text-left"><DialogDescription className="text-xs text-primary">{consultationUxCopy[language].sample}</DialogDescription><DialogTitle className="font-serif text-xl">{sample ? L(titles[sample]) : ""}</DialogTitle></DialogHeader>
+          <DialogHeader className="text-left"><DialogDescription className="text-xs text-primary">{consultationUxCopy[language].sample}</DialogDescription><DialogTitle className="font-serif text-xl">{sample ? titleFor(sample) : ""}</DialogTitle></DialogHeader>
           <div className="text-left text-foreground">
             <p data-sample-intro className="text-sm leading-7">{access.sample}</p>
             <div className="mt-4 rounded-md border border-primary/15 bg-card p-3">
