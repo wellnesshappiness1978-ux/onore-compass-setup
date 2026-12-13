@@ -11,6 +11,7 @@ import type { Language } from "@/lib/translations";
 import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 import SupportForm from "./SupportForm";
+import OfficialLineSupport from "./OfficialLineSupport";
 import { createTranslator } from "@/lib/ui-i18n";
 
 export function LegalText({ kind, language = "ja" }: { kind: LegalKey; language?: Language }) {
@@ -38,7 +39,7 @@ export default function LegalFooter() {
       <AppInviteShare label={text.share} />
       {status && <p role="status" className="mt-2 text-xs text-primary">{status}</p>}
       <p className="mt-5 text-xs leading-6 text-muted-foreground">{text.note}</p>
-      <Dialog open={open !== null} onOpenChange={value => { if (!value) setOpen(null); }}><DialogContent className="max-h-[85dvh] max-w-2xl overflow-y-auto rounded-lg border-primary/30 bg-card"><DialogTitle className="pr-6 font-serif text-xl text-primary">{open === "support" ? text.support : open ? legalContent[open].title : ""}</DialogTitle><DialogDescription>{open === "support" ? text.history : open ? legalContent[open].description : ""}</DialogDescription>{open === "support" ? <><SupportForm language={language} /><Link to="/support" className="text-xs text-primary underline" onClick={() => setOpen(null)}>{support.title}</Link></> : open && <><LegalText kind={open} language={language} /><Link to="/legal/$document" params={{ document: open }} className="text-xs text-primary underline" onClick={() => setOpen(null)}>{text.page}</Link></>}</DialogContent></Dialog>
+      <Dialog open={open !== null} onOpenChange={value => { if (!value) setOpen(null); }}><DialogContent className="max-h-[85dvh] max-w-2xl overflow-y-auto rounded-lg border-primary/30 bg-card"><DialogTitle className="pr-6 font-serif text-xl text-primary">{open === "support" ? text.support : open ? legalContent[open].title : ""}</DialogTitle><DialogDescription>{open === "support" ? text.history : open ? legalContent[open].description : ""}</DialogDescription>{open === "support" ? <><OfficialLineSupport language={language} /><SupportForm language={language} /><Link to="/support" className="text-xs text-primary underline" onClick={() => setOpen(null)}>{support.title}</Link></> : open && <><LegalText kind={open} language={language} /><Link to="/legal/$document" params={{ document: open }} className="text-xs text-primary underline" onClick={() => setOpen(null)}>{text.page}</Link></>}</DialogContent></Dialog>
     </div>
   </footer>;
 }
