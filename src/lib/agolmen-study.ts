@@ -11,6 +11,7 @@ export type StudyItem = {
   philosophy: Text;
   officialUrl: string;
   purchaseUrl?: string;
+  videoUrl?: string;
 };
 export type StudyShelf = { id: string; title: Text; column: Text; items: StudyItem[] };
 
@@ -26,6 +27,7 @@ export const studyShelves: StudyShelf[] = [
         title: L("水と素肌から、生命の源を整える知恵", "Wisdom for restoring life's source through water and skin", "从水与肌肤开始，调理生命本源的智慧", "從水與肌膚開始，調理生命本源的智慧", "물과 피부에서 생명의 근원을 가다듬는 지혜", "Sabiduría para armonizar el origen de la vida mediante el agua y la piel", "La sagesse d'harmoniser la source de la vie par l'eau et la peau"),
         officialUrl: "https://conohana.net/",
         purchaseUrl: "https://cloudnetservice.com/CJ7RX/conohana/WEB/RegistNewCust/Index/?openExternalBrowser=1&parakey=jb3lKoaMivOuF4O2KAWX",
+        videoUrl: "https://youtube.com/@conohana.attender2027",
         philosophy: L(
           "世界屈指のクリーンな海域・パラオ産のサンゴカルシウム（生命の源「古代エリートソマチット」含有）を配合した整水材「WATATSUMI」や、特許製法（非加熱・防腐剤不使用・高浸透性）の美容液「Hana plus」を展開。厳格な検査をクリアした原料のみを使用し、日本医科大学などの研究分野とも連携しながら、生命の源から健やかさを支える製品づくりを行っています。",
           "Its WATATSUMI water-conditioning material contains coral calcium from the exceptionally clean waters of Palau, including the life-source component called ancient elite somatids. Hana plus beauty serum uses a patented, unheated, preservative-free, highly penetrative process. Only ingredients that pass strict inspections are used, with research connections including Nippon Medical School, to support wellbeing from life's source.",
@@ -187,7 +189,7 @@ type StudyCopy = {
   title: string; subtitle: string; open: string; intro: string; details: string; social: string;
   volumes: [string, string, string, string, string, string]; back: string; reason: string; philosophy: string;
   door: string; organization: string; purchase: string; consultation: string; officialSite: string; officialSiteGeneric: string;
-  purchaseNote: string; memberNote: (name: string) => string;
+  video: string; videoNote: string; purchaseNote: string; memberNote: (name: string) => string;
 };
 
 export const studyCopy: Record<Language, StudyCopy> = {
@@ -197,6 +199,7 @@ export const studyCopy: Record<Language, StudyCopy> = {
     details: "頁をひらく →", social: "公式SNS", volumes: ["第一の書", "第二の書", "第三の書", "第四の書", "第五の書", "第六の書"],
     back: "蔵書一覧へ戻る", reason: "運営人が愛用する理由（想い）", philosophy: "選んでいる理念・信頼性・特性", door: "ご縁の扉をひらく（公式案内を見る）", organization: "ご縁のある企業・団体名",
     purchase: "通常購入サイトへ進む →", consultation: "体験談を聞く・個別のご案内（公式LINE） →", officialSite: "企業公式サイトを見る ↗", officialSiteGeneric: "公式サイトを見る ↗",
+    video: "ソマチット解説動画を見る（YouTube） ↗", videoNote: "※本映像は研究史・背景を紹介する資料であり、特定製品の医療的効能・効果を示すものではありません。",
     purchaseNote: "※まずは試してみたい方は通常購入サイトよりお求めいただけます。お得な会員価格での定期購入やビジネスの仕組みをご希望の方は、公式LINEよりお気軽にメッセージをお送りください。",
     memberNote: name => `※こちらのサービスは会員制（さくら労働組合は組合員向け共済）のため、ご縁のある方へ個別にて丁寧にご案内しております。体験談や仕組みを知りたい方は、公式LINEより『${name}について知りたい』とお気軽にお声がけください。`,
   },
@@ -206,6 +209,7 @@ export const studyCopy: Record<Language, StudyCopy> = {
     details: "Open the pages →", social: "Official social media", volumes: ["Volume I", "Volume II", "Volume III", "Volume IV", "Volume V", "Volume VI"],
     back: "Back to the collection", reason: "Why the operator uses it (personal reflection)", philosophy: "Principles, reliability and characteristics", door: "Open the door of connection (official guidance)", organization: "Connected company or organization",
     purchase: "Continue to standard purchase →", consultation: "Hear experiences & personal guidance (official LINE) →", officialSite: "View company website ↗", officialSiteGeneric: "View official website ↗",
+    video: "Watch the somatid explainer video (YouTube) ↗", videoNote: "※This video is a reference on research history and background; it does not demonstrate medical efficacy or effects of any specific product.",
     purchaseNote: "If you would like to try it first, please use the standard purchase site. For discounted subscription membership or details about the business model, send a casual message through official LINE.",
     memberNote: name => `This service is membership-based (Sakura Labor Union offers mutual aid to union members), so we provide careful individual guidance to those connected with it. To hear experiences or understand the system, send “I'd like to know about ${name}” through official LINE.`,
   },
@@ -215,6 +219,7 @@ export const studyCopy: Record<Language, StudyCopy> = {
     details: "翻开书页 →", social: "官方社交媒体", volumes: ["第一之书", "第二之书", "第三之书", "第四之书", "第五之书", "第六之书"],
     back: "返回藏书列表", reason: "运营者爱用的理由（心意）", philosophy: "选择的理念、可靠性与特性", door: "开启缘分之门（查看官方介绍）", organization: "有缘的企业・团体名称",
     purchase: "前往普通购买网站 →", consultation: "听取体验・个别介绍（官方LINE） →", officialSite: "查看企业官方网站 ↗", officialSiteGeneric: "查看官方网站 ↗",
+    video: "观看索马蒂特解说视频（YouTube） ↗", videoNote: "※本视频是介绍研究历史与背景的资料，并不表示特定产品具有医疗功效或效果。",
     purchaseNote: "※想先尝试的读者可从普通购买网站选购。希望以优惠会员价格定期购买或了解商业模式者，请通过官方LINE随时留言。",
     memberNote: name => `※此服务为会员制（樱花劳动工会为工会成员提供共济），因此我们会为有缘者提供细致的个别介绍。想了解体验或制度，请通过官方LINE发送“我想了解${name}”。`,
   },
@@ -224,6 +229,7 @@ export const studyCopy: Record<Language, StudyCopy> = {
     details: "翻開書頁 →", social: "官方社群媒體", volumes: ["第一之書", "第二之書", "第三之書", "第四之書", "第五之書", "第六之書"],
     back: "返回藏書列表", reason: "營運者愛用的理由（心意）", philosophy: "選擇的理念、可靠性與特性", door: "開啟緣分之門（查看官方介紹）", organization: "有緣的企業・團體名稱",
     purchase: "前往一般購買網站 →", consultation: "聽取體驗・個別介紹（官方LINE） →", officialSite: "查看企業官方網站 ↗", officialSiteGeneric: "查看官方網站 ↗",
+    video: "觀看索馬蒂特解說影片（YouTube） ↗", videoNote: "※本影片為介紹研究歷史與背景的資料，並不表示特定產品具有醫療功效或效果。",
     purchaseNote: "※想先嘗試的讀者可從一般購買網站選購。希望以優惠會員價格定期購買或了解商業模式者，請透過官方LINE隨時留言。",
     memberNote: name => `※此服務為會員制（櫻花勞動工會為工會成員提供共濟），因此我們會為有緣者提供細緻的個別介紹。想了解體驗或制度，請透過官方LINE傳送「我想了解${name}」。`,
   },
@@ -233,6 +239,7 @@ export const studyCopy: Record<Language, StudyCopy> = {
     details: "페이지 열기 →", social: "공식 SNS", volumes: ["첫 번째 책", "두 번째 책", "세 번째 책", "네 번째 책", "다섯 번째 책", "여섯 번째 책"],
     back: "장서 목록으로 돌아가기", reason: "운영자가 애용하는 이유(마음)", philosophy: "선택한 이념·신뢰성·특성", door: "인연의 문 열기(공식 안내 보기)", organization: "인연이 있는 기업·단체명",
     purchase: "일반 구매 사이트로 이동 →", consultation: "체험담 듣기·개별 안내(공식 LINE) →", officialSite: "기업 공식 사이트 보기 ↗", officialSiteGeneric: "공식 사이트 보기 ↗",
+    video: "소마티드 해설 영상 보기(YouTube) ↗", videoNote: "※본 영상은 연구 역사와 배경을 소개하는 자료이며, 특정 제품의 의료적 효능·효과를 나타내는 것이 아닙니다.",
     purchaseNote: "※먼저 사용해 보실 분은 일반 구매 사이트에서 구입하실 수 있습니다. 할인 회원가의 정기 구매나 비즈니스 구조를 원하시면 공식 LINE으로 편하게 메시지를 보내 주세요.",
     memberNote: name => `※이 서비스는 회원제(사쿠라 노동조합은 조합원 대상 공제)이므로 인연이 있는 분께 개별적으로 자세히 안내합니다. 체험담이나 구조가 궁금하다면 공식 LINE으로 ‘${name}에 대해 알고 싶어요’라고 편하게 말씀해 주세요.`,
   },
@@ -242,6 +249,7 @@ export const studyCopy: Record<Language, StudyCopy> = {
     details: "Abrir las páginas →", social: "Redes sociales oficiales", volumes: ["Primer libro", "Segundo libro", "Tercer libro", "Cuarto libro", "Quinto libro", "Sexto libro"],
     back: "Volver a la colección", reason: "Por qué lo usa el operador (reflexión personal)", philosophy: "Principios, fiabilidad y características", door: "Abrir la puerta de la conexión (guía oficial)", organization: "Empresa u organización relacionada",
     purchase: "Ir a la compra estándar →", consultation: "Experiencias y orientación personal (LINE oficial) →", officialSite: "Ver sitio web de la empresa ↗", officialSiteGeneric: "Ver sitio web oficial ↗",
+    video: "Ver el video explicativo sobre los somátidos (YouTube) ↗", videoNote: "※Este video es un material sobre la historia y el contexto de la investigación; no demuestra la eficacia ni los efectos médicos de ningún producto específico.",
     purchaseNote: "Si quieres probarlo primero, puedes comprarlo en el sitio estándar. Para suscripciones con precio de miembro o información sobre el modelo de negocio, escribe con confianza por el LINE oficial.",
     memberNote: name => `Este servicio requiere membresía (el Sindicato Sakura ofrece ayuda mutua a sus afiliados), por lo que orientamos personalmente a cada persona interesada. Para conocer experiencias o el sistema, escribe «Quiero saber sobre ${name}» por el LINE oficial.`,
   },
@@ -251,6 +259,7 @@ export const studyCopy: Record<Language, StudyCopy> = {
     details: "Ouvrir les pages →", social: "Réseaux sociaux officiels", volumes: ["Premier livre", "Deuxième livre", "Troisième livre", "Quatrième livre", "Cinquième livre", "Sixième livre"],
     back: "Retour à la collection", reason: "Pourquoi l'opérateur l'utilise (réflexion)", philosophy: "Principes, fiabilité et caractéristiques", door: "Ouvrir la porte du lien (présentation officielle)", organization: "Entreprise ou organisation liée",
     purchase: "Accéder à l'achat standard →", consultation: "Témoignages et conseils personnels (LINE officiel) →", officialSite: "Voir le site de l'entreprise ↗", officialSiteGeneric: "Voir le site officiel ↗",
+    video: "Voir la vidéo explicative sur les somatides (YouTube) ↗", videoNote: "※Cette vidéo présente l'historique et le contexte de la recherche ; elle ne démontre ni l'efficacité ni les effets médicaux d'un produit particulier.",
     purchaseNote: "Pour un premier essai, utilisez le site d'achat standard. Pour un abonnement au tarif membre avantageux ou des informations sur le modèle économique, envoyez simplement un message via le LINE officiel.",
     memberNote: name => `Ce service est réservé aux membres (le Syndicat Sakura propose une mutuelle à ses adhérents) ; nous offrons donc des conseils personnalisés et attentifs. Pour découvrir des témoignages ou comprendre le fonctionnement, écrivez « Je souhaite en savoir plus sur ${name} » via le LINE officiel.`,
   },

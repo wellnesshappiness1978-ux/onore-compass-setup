@@ -50,6 +50,12 @@ export default function AgolmenStudy({ language }: { language: Language }) {
               <AccordionContent className="px-4">
                 <h3 className="font-serif text-base text-primary">{copy.organization}</h3>
                 <p className="mt-2 break-words text-sm leading-7 text-foreground">{companyName}</p>
+                {selected.videoUrl && <div className="mt-4 min-w-0">
+                  <a href={selected.videoUrl} target="_blank" rel="noopener noreferrer" className="flex min-h-10 w-full min-w-0 items-center justify-center gap-2 rounded-md border border-primary/25 bg-background/40 px-3 py-2 text-center text-xs leading-5 break-words text-primary/90 transition-colors hover:border-primary/45 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary">
+                    <span className="min-w-0">{copy.video}</span><ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                  <p className="mt-2 break-words text-[11px] leading-5 text-muted-foreground">{copy.videoNote}</p>
+                </div>}
                 <div className="mt-5 flex min-w-0 flex-col items-stretch gap-3">
                   {selected.purchaseUrl && <Button asChild className="h-auto min-h-11 w-full whitespace-normal text-center"><a href={selected.purchaseUrl} target="_blank" rel="noopener noreferrer">{copy.purchase}</a></Button>}
                   <Button asChild variant={selected.purchaseUrl ? "outline" : "default"} className="h-auto min-h-11 w-full whitespace-normal text-center"><a href={OFFICIAL_LINE_URL} target="_blank" rel="noopener noreferrer">{copy.consultation}</a></Button>

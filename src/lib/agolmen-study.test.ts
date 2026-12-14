@@ -22,6 +22,8 @@ describe("Agolmen study staged disclosure", () => {
       expect(studyCopy[language].intro.length).toBeGreaterThan(40);
       expect(studyCopy[language].details.length).toBeGreaterThan(0);
       expect(studyCopy[language].door.length).toBeGreaterThan(0);
+      expect(studyCopy[language].video.length).toBeGreaterThan(0);
+      expect(studyCopy[language].videoNote.length).toBeGreaterThan(0);
       expect(supportDeliveryCopy[language].line.length).toBeGreaterThan(0);
       expect(supportDeliveryCopy[language].lineAction.length).toBeGreaterThan(0);
       for (const item of items) {
@@ -48,6 +50,13 @@ describe("Agolmen study staged disclosure", () => {
       "https://conohana.net/", "https://jp.melaleuca.com/", "https://wellnessworld.co.jp/",
       "https://sakura-union.org/", "https://www.mwrlife.com/", "https://www.incruises.com/",
     ]);
+  });
+
+  it("adds the annotated somatid video only to the first volume", () => {
+    expect(items[0]?.videoUrl).toBe("https://youtube.com/@conohana.attender2027");
+    expect(items.slice(1).every(item => item.videoUrl === undefined)).toBe(true);
+    expect(studyCopy.ja.video).toBe("ソマチット解説動画を見る（YouTube） ↗");
+    expect(studyCopy.ja.videoNote).toBe("※本映像は研究史・背景を紹介する資料であり、特定製品の医療的効能・効果を示すものではありません。");
   });
 
   it("uses mutual-aid terminology and inserts each organization into its guidance note", () => {
