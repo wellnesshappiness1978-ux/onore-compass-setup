@@ -31,10 +31,35 @@ jobs:
               echo "<!DOCTYPE html><html><head><title>App</title></head><body></body></html>" > dist/index.html
             fi
           fi
-          
+
           npm install @capacitor/cli @capacitor/core @capacitor/ios --no-audit --no-fund
           npx cap add ios || true
           npx cap sync ios
+
+      - name: Apply Official App Icon
+        run: |
+          SRC_ICON=""
+          for candidate in "public/ios-app-icon.jpg" "public/agolmen-icon.png" "public/app-icon.png"; do
+            if [ -f "$candidate" ]; then
+              SRC_ICON="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$SRC_ICON" ]; then
+            echo "No icon source found in public/"
+            exit 1
+          fi
+
+          ICON_DIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICON_DIR"
+          sips -z 1024 1024 -s format png "$SRC_ICON" --out /tmp/official-app-icon.png
+          for f in "$ICON_DIR"/*.png; do
+            [ -e "$f" ] && cp /tmp/official-app-icon.png "$f"
+          done
+          if [ ! -f "$ICON_DIR/AppIcon-512@2x.png" ]; then
+            cp /tmp/official-app-icon.png "$ICON_DIR/AppIcon-512@2x.png"
+          fi
 
       - name: Configure Xcode Project Team
         run: |
@@ -43,17 +68,17 @@ jobs:
           path = 'ios/App/App.xcodeproj/project.pbxproj'
           with open(path, 'r') as f:
               content = f.read()
-          
+
           content = re.sub(r'DEVELOPMENT_TEAM = [^;]*;', 'DEVELOPMENT_TEAM = 25478AQH7N;', content)
           content = re.sub(r'DevelopmentTeam = [^;]*;', 'DevelopmentTeam = 25478AQH7N;', content)
-          
+
           with open(path, 'w') as f:
               f.write(content)
           "
 
-      - name: Update Version to 1.0.1
+      - name: Update Version to 1.0.2
         run: |
-          /usr/bin/plutil -replace CFBundleShortVersionString -string "1.0.1" ios/App/App/Info.plist
+          /usr/bin/plutil -replace CFBundleShortVersionString -string "1.0.2" ios/App/App/Info.plist
 
       - name: Build and Upload via Xcode Native CLI
         env:
@@ -64,7 +89,7 @@ jobs:
           cd ios/App
           KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8"
 
-          # 1. Apple公式ツール plutil で完全無欠な ExportOptions.plist を生成
+          # 1. Apple公式ツール plutil で ExportOptions.plist を生成
           rm -f ExportOptions.plist
           /usr/bin/plutil -create xml1 ExportOptions.plist
           /usr/bin/plutil -insert method -string "app-store" ExportOptions.plist
@@ -73,7 +98,7 @@ jobs:
           /usr/bin/plutil -insert teamID -string "${TEAM_ID}" ExportOptions.plist
           /usr/bin/plutil -insert manageAppVersionAndBuildNumber -bool YES ExportOptions.plist
 
-          # 2. アーカイブ作成（前回実証済み：100% SUCCEEDED します！）
+          # 2. アーカイブ作成
           xcodebuild archive \
             -project App.xcodeproj \
             -scheme App \
