@@ -952,7 +952,10 @@ export const PromptInputBody = ({
 
 export type PromptInputTextareaProps = ComponentProps<
   typeof InputGroupTextarea
->;
+> & {
+  /** false: Enter (and a phone's return key) only inserts a line break; Ctrl/Cmd+Enter or the button submits. */
+  submitOnEnter?: boolean;
+};
 
 export const PromptInputTextarea = ({
   onChange,
@@ -961,6 +964,7 @@ export const PromptInputTextarea = ({
   onCompositionEnd,
   className,
   placeholder = "What would you like to know?",
+  submitOnEnter = true,
   ...props
 }: PromptInputTextareaProps) => {
   const controller = useOptionalPromptInputController();
@@ -984,6 +988,10 @@ export const PromptInputTextarea = ({
           return;
         }
         if (e.shiftKey) {
+          return;
+        }
+        // Enter-as-newline mode: only Ctrl/Cmd+Enter submits; a plain Enter (and a phone's return key) inserts a line break.
+        if (!submitOnEnter && !(e.ctrlKey || e.metaKey)) {
           return;
         }
         e.preventDefault();
@@ -1013,7 +1021,7 @@ export const PromptInputTextarea = ({
         }
       }
     },
-    [onKeyDown, isComposing, attachments]
+    [onKeyDown, isComposing, attachments, submitOnEnter]
   );
 
   const handlePaste: ClipboardEventHandler<HTMLTextAreaElement> = useCallback(
@@ -1065,6 +1073,7 @@ export const PromptInputTextarea = ({
       onCompositionEnd={handleCompositionEnd}
       onCompositionStart={handleCompositionStart}
       onKeyDown={handleKeyDown}
+      {...(submitOnEnter ? {} : { enterKeyHint: "enter" as const })}
       onPaste={handlePaste}
       placeholder={placeholder}
       {...props}

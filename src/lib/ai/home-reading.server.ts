@@ -67,21 +67,53 @@ APPROACHES: each approaches field names one everyday moment where a person with 
 Treat every reference note in this prompt (symbolic, non-official, not psychology) as an internal constraint only: never write such notes, 「〜として描かれます」-style third-person framing, hedges, 「たとえば」 or 「〜のように」 in any field.`;
 }
 
-/** Three parallel passes over one shared prompt; together they are exactly readingSchema. */
+/** Five parallel passes over one shared prompt; together they are exactly readingSchema. `lead` is short so the first confirmed text arrives early. */
 export const readingPasses = {
-  primary: ['keySummary', 'grandSummary', 'synthesis', 'axisSummary', 'catchphrase', 'essence', 'manualCore', 'manualDecision', 'manualTiming', 'caution'],
+  lead: ['keySummary', 'catchphrase', 'synthesis', 'manualCore', 'manualDecision', 'manualTiming', 'caution'],
+  summary: ['axisSummary', 'grandSummary'],
+  essence: ['essence'],
   lenses: ['approaches', 'name', 'mind', 'instinct', 'strength', 'nameFortune'],
   depth: ['deeperEssence', 'numerologyTrial', 'astroRecovery', 'pillarsTiming', 'animalSwitch', 'colorPractice', 'helioGuide'],
 } as const satisfies Record<string, readonly (keyof z.infer<typeof readingSchema>)[]>;
 export type ReadingPassId = keyof typeof readingPasses;
 export const readingPassIds = Object.keys(readingPasses) as ReadingPassId[];
+/** The pass whose completion confirms the first screen. */
+export const LEAD_PASS: ReadingPassId = 'lead';
+/** Model options per pass. The lead pass leans on the precomputed crossAnalysisHints, so it runs with low reasoning for a fast first confirmed text; the others keep the default (Carbon, medium). */
+export const readingPassOptions: Record<ReadingPassId, { scratchpad: false; reasoningEffort?: 'low' | 'medium'; tier?: 'deep' | 'realtime' }> = {
+  lead: { scratchpad: false, reasoningEffort: 'low' },
+  summary: { scratchpad: false },
+  essence: { scratchpad: false },
+  lenses: { scratchpad: false },
+  depth: { scratchpad: false },
+};
 export const readingPassSchema = (id: ReadingPassId) => readingSchema.pick(Object.fromEntries(readingPasses[id].map(k => [k, true])) as { [K in keyof z.infer<typeof readingSchema>]?: true });
 export function readingPassDirective(id: ReadingPassId) {
   const others = readingPassIds.filter(o => o !== id).flatMap(o => readingPasses[o]);
-  return `\nTHIS PASS (${id}): the reading is written in three coordinated passes from the same inputs and CROSS-ANALYSIS HINTS. Return ONLY these fields: ${readingPasses[id].join(', ')}. The other passes write ${others.join(', ')}; anchor on the same 収束シグナル and 表と内面のギャップ so every field reads as one portrait, and never restate what those fields cover. All field contracts above still apply.`;
+  return `\nTHIS PASS (${id}): the reading is written in ${readingPassIds.length} coordinated passes from the same inputs and CROSS-ANALYSIS HINTS. Return ONLY these fields: ${readingPasses[id].join(', ')}. The other passes write ${others.join(', ')}; anchor on the same 収束シグナル and 表と内面のギャップ so every field reads as one portrait, and never restate what those fields cover. All field contracts above still apply.`;
+}
+const schemaKeys = new Set(Object.keys(readingSchema.shape));
+/** Which top-level fields a prompt line is a contract for; empty = shared context every pass keeps. */
+function contractFields(line: string): string[] {
+  if (/^(- essence\.|ESSENCE CHAPTERS|Each chapter flows)/.test(line)) return ['essence'];
+  if (/^(APPROACHES:|Availability \(server-authoritative\))/.test(line)) return ['approaches'];
+  if (line.startsWith('GROUP AXIS SUMMARY OVERRIDE')) return ['axisSummary'];
+  if (line.startsWith('DEEPER ESSENCE BIRTH REFERENCES')) return ['deeperEssence'];
+  const names = /^([A-Za-z]+(?:, [A-Za-z]+)*)(?::| is | contains )/.exec(line)?.[1]?.split(', ') ?? [];
+  return names.length && names.every(n => schemaKeys.has(n)) ? names : [];
+}
+/** Drops field contracts that belong only to other passes, so each pass reads less before it starts writing. Shared voice, inputs and guardrails always stay. */
+export function readingPassPrompt(prompt: string, id: ReadingPassId) {
+  const own = new Set<string>(readingPasses[id]);
+  const lines = prompt.split('\n');
+  return lines.filter((line, i) => {
+    // The deeper-essence reference values sit on the line after their heading.
+    const fields = contractFields(i > 0 && lines[i - 1]!.startsWith('DEEPER ESSENCE BIRTH REFERENCES') ? lines[i - 1]! : line);
+    return !fields.length || fields.some(f => own.has(f));
+  }).join('\n') + readingPassDirective(id);
 }
 export type ReadingPassStore = { done: Partial<Record<ReadingPassId, Record<string, unknown>>>; save?: (id: ReadingPassId, value: Record<string, unknown>) => Promise<void> };
-/** Partial values carry `primaryComplete` once the core pass is final so the screen can drop its sample notice. */
+/** Partial values carry `primaryComplete` once the lead pass is final so the screen can drop its sample notice. */
 export const PRIMARY_COMPLETE = 'primaryComplete';
 
 export async function runReading(data: z.infer<typeof inputSchema>, onPartial?: (value: unknown) => void, signal?: AbortSignal, store?: ReadingPassStore) {
@@ -176,15 +208,15 @@ export async function runPasses(prompt: string, onPartial?: (value: unknown) => 
     const saved = store?.done[id];
     if (saved && readingPassSchema(id).safeParse(saved).success) parts[id] = saved;
   }
-  const emit = () => onPartial?.({ ...parts.lenses, ...parts.depth, ...parts.primary, ...(finished.has('primary') ? { [PRIMARY_COMPLETE]: true } : {}) });
+  const emit = () => onPartial?.({ ...parts.lenses, ...parts.depth, ...parts.essence, ...parts.summary, ...parts.lead, ...(finished.has(LEAD_PASS) ? { [PRIMARY_COMPLETE]: true } : {}) });
   const finished = new Set<ReadingPassId>(readingPassIds.filter(id => parts[id]));
   if (finished.size) emit();
   const started = performance.now();
   await Promise.all(readingPassIds.filter(id => !finished.has(id)).map(async id => {
-    const value = await generate(prompt + readingPassDirective(id), readingPassSchema(id), p => { parts[id] = p as Record<string, unknown>; emit(); }, signal, { scratchpad: false }) as Record<string, unknown>;
+    const value = await generate(readingPassPrompt(prompt, id), readingPassSchema(id), p => { parts[id] = p as Record<string, unknown>; emit(); }, signal, readingPassOptions[id]) as Record<string, unknown>;
     parts[id] = value; finished.add(id); emit();
     console.info('[reading] pass complete', id, Math.round(performance.now() - started), 'ms');
     await store?.save?.(id, value).catch(() => console.error('Reading pass save failed'));
   }));
-  return readingSchema.parse({ ...parts.primary, ...parts.lenses, ...parts.depth });
+  return readingSchema.parse({ ...parts.lead, ...parts.summary, ...parts.essence, ...parts.lenses, ...parts.depth });
 }

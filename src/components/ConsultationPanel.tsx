@@ -606,6 +606,7 @@ export default function ConsultationPanel({
           >
             <PromptInputTextarea
               ref={textareaRef}
+              submitOnEnter={false}
               placeholder={t.placeholder}
               disabled={!ready || sendRemaining <= 0}
               className="min-h-20 text-sm text-foreground placeholder:text-muted-foreground"

@@ -12,6 +12,6 @@ describe('home reading prompt', () => {
     for (const k of ['[収束シグナル]', '[表と内面のギャップ]', '[焦点メモ]', 'essence.outward', 'essence.growth']) expect(text).toContain(k);
   });
   it('uses cache version v10', () => {
-    expect(readingCacheKey('full', '2026-12-09', {})).toContain('full-precision-v10');
+    expect(readingCacheKey('full', '2026-12-09', {})).toContain('full-precision-v11');
   });
 });

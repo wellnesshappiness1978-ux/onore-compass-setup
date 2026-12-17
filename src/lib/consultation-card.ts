@@ -40,7 +40,7 @@ export function consultationSummary(text: string, privateValues: string[] = []) 
       .split(/^###\s+/m)
       .find((section) => section.trim().startsWith("①"))
       ?.replace(/^[^\n]*\n/, "") ??
-    text.split(/^###\s+/m)[0] ??
+    (/^###\s+/m.test(text) ? text.split(/^###\s+/m)[0] : text.trim().split(/\n{2,}/)[0]) ??
     text;
   summary = summary
     .replace(/[*_`#]/g, "")

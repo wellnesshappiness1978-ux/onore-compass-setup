@@ -8,7 +8,6 @@ import { helioPhase } from "./helio-phase";
 import { approachStatuses } from "../trait-reading";
 import { parseSiblingComposition } from "../sibling-order";
 import { computeExtendedArts, extendedArtsPrompt } from "../extended-arts";
-import { artPrinciplesPrompt } from "../art-overview-copy";
 import { assessDirections, nineStarBoards } from "../kyusei-kigaku";
 import { deeperEssenceContext } from '../deeper-essence';
 import { consultationHeadings } from "../consultation-card";
@@ -52,6 +51,39 @@ export function consultationAnchor(a: ConsultationAnchorInput): string {
   return lines.join("\n");
 }
 
+const STEMS = "甲乙丙丁戊己庚辛壬癸", BRANCHES = "子丑寅卯辰巳午未申酉戌亥", ELEMENTS = "木火土金水";
+const ELEMENT_RELATION = ["同じ気が重なる年（自分らしさ・自立が前に出る）", "自分の気を外へ出す年（表現・発信・育成）", "自分が働きかけて手にする年（成果・お金・現実の調整）", "役割や責任が向こうから来る年（評価・規律・試される場面）", "支えと学びが入ってくる年（吸収・準備・後ろ盾）"] as const;
+
+/** Year-level reference for "this year / next year" questions. Formats existing calculations only (numerology personal year, Li Chun year pillar, annual Nine Star board). */
+export function consultationYearOutlook(profile: CoreInput, day: string, honmei: number | null) {
+  const calendarYear = Number(day.slice(0, 4));
+  const dayStem = STEMS.indexOf(computeCoreLayers(profile, new Date(`${day}T12:00:00Z`))?.shichu.dayMaster.charAt(0) ?? "");
+  const year = (y: number) => {
+    const core = computeCoreLayers(profile, new Date(Date.UTC(y, 6, 1)));
+    const idx = (((y - 4) % 60) + 60) % 60, stem = idx % 10;
+    const board = nineStarBoards(`${y}-07-01`)?.year;
+    const seat = honmei === null ? undefined : board?.cells.find(c => c.star === honmei)?.dir;
+    return {
+      year: y,
+      numerologyPersonalYear: core?.numerology.personalYear ?? null,
+      nineYearCycle: core?.numerology.cyclePhase ?? null,
+      yearPillar: `${STEMS[stem]}${BRANCHES[idx % 12]}（${ELEMENTS[Math.floor(stem / 2)]}）`,
+      pillarToDayMaster: dayStem < 0 ? null : ELEMENT_RELATION[(((Math.floor(stem / 2) - Math.floor(dayStem / 2)) % 5) + 5) % 5] ?? null,
+      nineStarCenter: board?.cells.find(c => c.dir === "C")?.star ?? null,
+      honmeiSeat: seat ?? null,
+      honmeiSeatNote: seat === undefined ? null : seat === "C" ? "中宮（八方ふさがりと呼ばれる、足元を固める年回り）" : seat === board?.breakDirection ? "歳破の方位に重なる（大きな移動・変更は慎重に進める年回り）" : `${seat}に回座`,
+    };
+  };
+  return {
+    thisYear: year(calendarYear),
+    nextYear: year(calendarYear + 1),
+    note: "数秘は1月1日、年柱と九星は立春（2月4日頃）で切り替わる。「来年」はnextYear、「今年」はthisYearを使う。象徴的な年回りであり、結果・収入・健康・時期を保証しない。",
+  };
+}
+
+/** Centre star and break direction per scale; the full nine-cell grids are not needed for conversation. */
+const compactBoards = (b: ReturnType<typeof nineStarBoards>) => b && Object.fromEntries((["year", "month", "day"] as const).map(k => [k, { center: b[k].cells.find(c => c.dir === "C")?.star ?? null, breakDirection: b[k].breakDirection }]));
+
 export function consultationContext(profile: Input, day: string, hintExtras: HintExtras = {}) {
   const date = new Date(`${day}T12:00:00Z`);
   const core = computeCoreLayers(profile, date);
@@ -85,7 +117,7 @@ export function consultationContext(profile: Input, day: string, hintExtras: Hin
     core: coreLayersPrompt(core),
     crossAnalysis: crossAnalysisHints(core, { bloodType: profile.bloodType, siblingOrder: profile.siblingOrder, birthPlace: profile.birthPlace, ...hintExtras }),
     extended: extendedArtsPrompt(computeExtendedArts(profile.birthDate, profile.birthTime, profile.birthTimeUnknown)),
-    principles: artPrinciplesPrompt,
+    yearOutlook: consultationYearOutlook(profile, day, nineStars?.honmei ?? null),
     deeperEssence: deeperEssenceContext(profile, core),
     status,
     sky,
@@ -97,7 +129,7 @@ export function consultationContext(profile: Input, day: string, hintExtras: Hin
       rhythm: biorhythm(profile.birthDate, day),
       directions: nineStars ? assessDirections(nineStars,day) : directionEnergy(profile.birthDate,date),
       directionScales: nineStars ? {daily:assessDirections(nineStars,day,"daily"),travel:assessDirections(nineStars,day,"travel"),relocation:assessDirections(nineStars,day,"relocation")} : null,
-      boards: nineStarBoards(day),
+      boards: compactBoards(nineStarBoards(day)),
     },
     colorNote: colors?.parentInfluence
       ? `バースカラーはご両親（${colors.parentInfluence === "both" ? "父・母" : colors.parentInfluence === "father" ? "父" : "母"}）の生年月日・出生地を掛け合わせて精緻化済み。ファミリーの波動の共鳴として時折自然に言及してよいが、遺伝や科学的測定の主張はしない`
@@ -107,15 +139,18 @@ export function consultationContext(profile: Input, day: string, hintExtras: Hin
   };
 }
 
-/** Personal-strategist answer contract: four kept ### separators (share/bookmark split) with warm paragraph prose. */
+/** Question-first adaptive answer contract: direct answers by default; the four ### separators appear only for hesitation/action consultations. */
 export function consultationAnswerFormat(language: Language): string {
-  return `PERSONAL STRATEGIST FLOW. Output exactly FOUR markdown ### headings, in this order and verbatim in the requested language; the headings are structural separators only. Under each heading write warm, natural flowing paragraphs that sound good when read aloud: no bullet lists, no numbering such as "1." or "**1.**", no bold, no extra headings or symbols.
-${consultationHeadings[language].map((heading, i) => `### ${heading}\n${[
-  "EMOTIONAL RECEPTION: 1–2 sentences that quietly receive the hesitation or weight the person feels and loosen the tension, then a compact direct answer to the actual question (around 100 Japanese characters in total). Self-contained as the share-card summary; no names, birth dates, times or places.",
-  "THE REAL SOURCE OF THE SNAG: using the [収束シグナル] core strength and [表と内面のギャップ] in crossAnalysis, explain why the heart is wavering in this situation right now, through a concrete everyday scene stated as a direct assertion (e.g. 会議で意見を求められた瞬間、あなたは〜). No divination jargon or lists of method names. Respect [焦点メモ], the goal and the relationship.",
-  "TWO REALISTIC OPTIONS: exactly two approaches the person can choose without strain — one that moves (動く案) and one that settles/prepares (整える案) — each in its own short paragraph with when + what and its character or tradeoff stated positively. Never instruct medical treatment or make financial, legal or safety decisions.",
-  "THE SMALLEST STEP FOR TOMORROW: one effortless action or one ready-to-say phrase in 「」 that fits a single scene of tomorrow's life, closing warmly. If the user asks about another person and no comparison data exists, ask one concise clarifying question instead of guessing."
-][i]}`).join("\n")}
-Keep the four sections concise but substantial (roughly 500–800 Japanese characters overall, equivalent depth in other languages). Answer the actual question, not a generic personality report.
+  const headings = consultationHeadings[language];
+  return `ADAPTIVE ANSWER CONTRACT (overrides every other structure habit, including the shape of earlier answers in this conversation).
+1. QUESTION FIRST: the very first sentence answers the latest question head-on. Never open with a personality portrait, a recap of the person's traits or a greeting.
+2. THE USER'S INSTRUCTIONS WIN: when the user has asked at any point in this conversation for brevity or no extras (「簡潔に」「短く」「一言で」「余分な情報は要りません」 or equivalents in any language), obey it for the rest of the conversation: 2–4 sentences, no headings, no options, no phrase in 「」, no next step, nothing they did not ask for.
+3. CHOOSE THE SHAPE BY THE KIND OF QUESTION:
+- FORTUNE, OUTLOOK, TIMING, COMPATIBILITY OR FACT QUESTIONS (e.g. 来年の運勢, 今年の仕事運, いつ動くとよいか, 相性): no headings. Plain warm paragraphs centered on exactly the theme asked. For a year question, first state what kind of year it is as a whole using yearOutlook for that exact year, then cover only the areas asked; when the user asked only for the fortune in general, give the year's overall position followed by work or study, relationships and money in one or two sentences each. No two-option block, no lucky phrase, no step for tomorrow. Roughly 200–450 Japanese characters (equivalent depth in other languages).
+- HESITATION, DECISION OR "WHAT SHOULD I DO" CONSULTATIONS ONLY: receive the feeling in one sentence with the direct answer, name the real source of the snag through one concrete everyday scene stated as a direct assertion, offer two realistic options (one that moves, one that settles) with when + what, and close with the smallest step or one ready-to-say phrase in 「」. For this kind only you may separate the parts with these four markdown ### headings, verbatim and in this order: ${headings.map(h => `### ${h}`).join(" / ")}. At most about 700 Japanese characters.
+- FOLLOW-UPS AND CLARIFICATIONS: answer only the new point in one to three short paragraphs.
+4. PERSONALITY DATA IS EVIDENCE, NOT CONTENT: use at most ONE point from crossAnalysis ([収束シグナル] or [表と内面のギャップ]), in a single clause, and only when it supports the answer to the question. Never retell the person's character, and never repeat a trait already explained in this conversation.
+5. YEAR QUESTIONS: ground the answer in yearOutlook (numerology personal year, the year pillar's relation to the person, the annual Nine Star seat) translated into everyday terms for the asked year. When today is before the Li Chun switch, say plainly which period the answer covers. Describe the tendency of the year; never guarantee events, income, health or dates. For money questions describe the year's tendency and everyday handling of money only; never tell the person to make, avoid or time an investment, loan or purchase.
+Write flowing paragraphs that sound natural when read aloud: no bullet lists, no numbering such as "1." or ①, no bold, no symbols, and no headings other than the four permitted above. If the user asks about another person and no comparison data exists, ask one concise clarifying question instead of guessing. Never instruct medical treatment or make financial, legal or safety decisions.
 ABSOLUTE BANS in the visible answer: meta-commentary or excuse phrasing such as 「〜として描かれます」「〜という象徴で」「参考値に」「参考として」「感じ方は経験や場面で変わります」; 「たとえば」「〜のように」, analogies or hypothetical scenes; disclaimer lines about divination or professional advice (the app UI already shows them). Internally never guarantee outcomes, returns, health or lucky timing, and never threaten or decide fate.`;
 }
