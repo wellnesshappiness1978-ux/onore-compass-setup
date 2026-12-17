@@ -13,6 +13,10 @@ describe("language preference", () => {
     expect(matchBrowserLanguage("zh-HK")).toBe("zh-TW");
     expect(matchBrowserLanguage("zh-SG")).toBe("zh-CN");
   });
+  it("maps regional locales and follows the browser preference order", () => {
+    expect(["en-GB", "es-MX", "fr-CA", "ko-KR", "zh-Hant-TW"].map(matchBrowserLanguage)).toEqual(["en", "es", "fr", "ko", "zh-TW"]);
+    expect(resolveLanguage({ browser: ["de-DE", "fr-CA", "en-US"] })).toBe("fr");
+  });
   it("shows English for unsupported non-Japanese browsers and Japanese by default", () => {
     expect(resolveLanguage({ browser: ["de-DE"] })).toBe("en");
     expect(resolveLanguage({ browser: ["ja-JP"] })).toBe("ja");
