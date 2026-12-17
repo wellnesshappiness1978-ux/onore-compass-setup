@@ -2,7 +2,7 @@ import type { Language } from "./translations";
 import { billingPlans } from "./billing-plans";
 import { planBenefits } from "./plan-benefits";
 import { appearanceUiCopy } from "./appearance-ui-copy";
-type HelpCopy = { chat: string; faq: string; newThread: string; history: string; escalate: string; placeholder: string; thinking: string; send: string; stop: string; privacy: string; signin: string; error: string; retry: string; portal: string; portalDetail: string; noContract: string; settings: string; reasoning: string; escalationNotice: string; account: string; plans: string; billing: string; readings: string };
+type HelpCopy = { chat: string; faq: string; newThread: string; history: string; escalate: string; placeholder: string; sendHint: string; thinking: string; send: string; stop: string; privacy: string; signin: string; error: string; retry: string; portal: string; portalDetail: string; noContract: string; settings: string; reasoning: string; escalationNotice: string; account: string; plans: string; billing: string; readings: string };
 export const helpCopy: Record<Language, HelpCopy> = {
   "ja": {
     "chat": "AIサポートチャット",
@@ -11,6 +11,7 @@ export const helpCopy: Record<Language, HelpCopy> = {
     "history": "相談履歴",
     "escalate": "運営者に問い合わせる",
     "placeholder": "質問を入力してください",
+    "sendHint": "送信はボタン（PCは Ctrl+Enter）・Enterは改行",
     "thinking": "回答を準備中…",
     "send": "送信",
     "stop": "停止",
@@ -36,6 +37,7 @@ export const helpCopy: Record<Language, HelpCopy> = {
     "history": "Conversations",
     "escalate": "Contact the administrator",
     "placeholder": "Enter your question",
+    "sendHint": "Send with the button (Ctrl+Enter on a computer). Enter adds a line break.",
     "thinking": "Preparing an answer…",
     "send": "Send",
     "stop": "Stop",
@@ -61,6 +63,7 @@ export const helpCopy: Record<Language, HelpCopy> = {
     "history": "咨询记录",
     "escalate": "联系管理员",
     "placeholder": "请输入问题",
+    "sendHint": "请点击按钮发送（电脑可按 Ctrl+Enter），Enter 为换行",
     "thinking": "正在准备回答…",
     "send": "发送",
     "stop": "停止",
@@ -86,6 +89,7 @@ export const helpCopy: Record<Language, HelpCopy> = {
     "history": "諮詢記錄",
     "escalate": "聯絡管理員",
     "placeholder": "請輸入問題",
+    "sendHint": "請點選按鈕傳送（電腦可按 Ctrl+Enter），Enter 為換行",
     "thinking": "正在準備回答…",
     "send": "傳送",
     "stop": "停止",
@@ -111,6 +115,7 @@ export const helpCopy: Record<Language, HelpCopy> = {
     "history": "문의 내역",
     "escalate": "관리자에게 문의",
     "placeholder": "질문을 입력하세요",
+    "sendHint": "전송은 버튼으로(PC는 Ctrl+Enter), Enter는 줄바꿈",
     "thinking": "답변 준비 중…",
     "send": "전송",
     "stop": "중지",
@@ -136,6 +141,7 @@ export const helpCopy: Record<Language, HelpCopy> = {
     "history": "Consultas",
     "escalate": "Contactar al administrador",
     "placeholder": "Escribe tu pregunta",
+    "sendHint": "Envía con el botón (Ctrl+Enter en ordenador). Enter añade un salto de línea.",
     "thinking": "Preparando respuesta…",
     "send": "Enviar",
     "stop": "Detener",
@@ -161,6 +167,7 @@ export const helpCopy: Record<Language, HelpCopy> = {
     "history": "Conversations",
     "escalate": "Contacter l’administrateur",
     "placeholder": "Saisissez votre question",
+    "sendHint": "Envoyez avec le bouton (Ctrl+Entrée sur ordinateur). Entrée insère un saut de ligne.",
     "thinking": "Préparation de la réponse…",
     "send": "Envoyer",
     "stop": "Arrêter",
