@@ -15,6 +15,8 @@ const profileSchema = z.object({
   birthPlace: z.string().min(1).max(80),
   bloodType: z.enum(["", "A", "B", "O", "AB"]),
   siblingOrder: z.string().trim().max(80),
+  /** Display-only; an omitted key never clears the saved nickname. */
+  nickname: z.string().trim().max(40).optional(),
   father: optionalParentSchema,
   mother: optionalParentSchema,
 }).refine((p) => p.birthTimeUnknown || Boolean(p.birthTime), { message: "Birth time is required unless unknown" });
@@ -39,6 +41,7 @@ export const readMyProfile = createServerFn({ method: "GET" })
       birthPlace: data.birth_place,
       bloodType: data.blood_type,
       siblingOrder: data.sibling_order,
+      nickname: data.nickname,
       ...parentsFromRow(data.parents),
     };
   });
@@ -60,10 +63,21 @@ export const saveMyProfile = createServerFn({ method: "POST" })
       birth_place: data.birthPlace,
       blood_type: data.bloodType,
       sibling_order: data.siblingOrder,
+      ...(data.nickname !== undefined ? { nickname: data.nickname } : {}),
       ...(data.father !== undefined || data.mother !== undefined ? { parents: parentsToRow(data) } : {}),
       profile_version: crypto.randomUUID(),
       updated_at: new Date().toISOString(),
     }, { onConflict: "user_id" }).select("parents").single();
     if (error) throw error;
     return { ok: true, ...parentsFromRow(saved.parents) };
+  });
+
+/** Nickname-only save: leaves profile_version and every reading input untouched. */
+export const saveMyNickname = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ nickname: z.string().trim().max(40) }).parse(input))
+  .handler(async ({ context, data }) => {
+    const { data: rows, error } = await context.supabase.from("profiles").update({ nickname: data.nickname }).eq("user_id", context.userId).select("user_id");
+    if (error) throw error;
+    return { ok: true, stored: (rows ?? []).length > 0 };
   });

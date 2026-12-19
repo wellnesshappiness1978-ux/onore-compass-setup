@@ -1,4 +1,5 @@
 import { planDetails } from "@/lib/plan-details";
+import { ownerDisplayName, useOwnerNickname } from "@/lib/owner-nickname";
 import { planOrder as tierOrder } from "@/lib/plans";
 import ReminderMasterSwitch from "./ReminderMasterSwitch";
 import { FocusSettingsCard } from "./FocusPanels";
@@ -81,6 +82,7 @@ export default function SettingsPanel({
   signedIn = false,
   accountControl,
 }: Props) {
+  const ownerNickname = useOwnerNickname();
   const t = settingsTranslations[language];
   const font = useFontSize();
   const fontCopy = fontSizeCopy[language];
@@ -171,7 +173,8 @@ export default function SettingsPanel({
             <User className="size-7 text-primary" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-serif text-lg">{profile.nameKanji || profile.nameRomaji || t.guest}</p>
+            <p className="break-words font-serif text-lg">{ownerDisplayName(profile, ownerNickname) || t.guest}</p>
+            {ownerNickname && (profile.nameKanji || profile.nameRomaji) && <p className="break-words text-xs text-muted-foreground">{profile.nameKanji || profile.nameRomaji}</p>}
             <p className="text-xs leading-6 text-muted-foreground">{birth}</p>
             <span
               className={`mt-2 inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs ${plan === "free" ? "border-border text-muted-foreground" : "border-primary/60 bg-primary/15 text-primary shadow-[0_0_16px_var(--gold-glow)]"}`}

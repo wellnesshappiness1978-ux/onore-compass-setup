@@ -32,9 +32,9 @@ export const ownerBadgeCopy: Record<Language, string> = {
 /** Special option id in subject selectors: choosing it means the account owner (self). */
 export const OWNER_OPTION_ID = "__owner__";
 /** Owner-first option list for subject selectors; the owner always leads, members follow. */
-export function ownerFirstOptions(members: TeamMember[], owner: UserProfile, language: Language) {
+export function ownerFirstOptions(members: TeamMember[], owner: UserProfile, language: Language, nickname = "") {
   return [
-    { id: OWNER_OPTION_ID, label: `👑 ${ownerBadgeCopy[language]}（${owner.nameKanji || owner.nameRomaji || selfReadingLabel[language]}）` },
+    { id: OWNER_OPTION_ID, label: `👑 ${ownerBadgeCopy[language]}（${nickname.trim() || owner.nameKanji || owner.nameRomaji || selfReadingLabel[language]}）` },
     ...members.map(m => ({ id: m.id, label: memberDisplayName(m) })),
   ];
 }

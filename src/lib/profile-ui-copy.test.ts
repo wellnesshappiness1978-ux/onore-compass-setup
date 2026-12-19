@@ -12,6 +12,7 @@ describe("profile UI localization", () => {
       expect(copy.placeholders.nameKana).toBeTruthy();
       expect(copy.placeholders.nameRomaji).toBeTruthy();
       expect(copy.placeholders.city).toBeTruthy();
+      for (const text of Object.values(copy.nickname)) expect(text.trim()).toBeTruthy();
       expect(copy.selectGender).toBeTruthy();
       expect(copy.kanaError).toBeTruthy();
       expect(copy.requiredFieldsError).toBeTruthy();
@@ -25,6 +26,7 @@ describe("profile UI localization", () => {
   it("does not leak Japanese examples into Latin-script locales", () => {
     for (const code of ["en", "es", "fr"] as const) {
       const { nameKanji, nameKana, city } = profileUiCopy[code].placeholders;
+      for (const text of Object.values(profileUiCopy[code].nickname)) expect(text).not.toMatch(japaneseOnly);
       expect(nameKanji).not.toMatch(japaneseOnly);
       expect(nameKana).not.toMatch(japaneseOnly);
       expect(city).not.toMatch(japaneseOnly);

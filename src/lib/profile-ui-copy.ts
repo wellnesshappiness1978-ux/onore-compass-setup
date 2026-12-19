@@ -2,6 +2,7 @@ import type { Language } from "./translations";
 
 export type ProfileUiCopy = {
   placeholders: { nameKanji: string; nameKana: string; nameRomaji: string; city: string };
+  nickname: { label: string; optional: string; placeholder: string; hint: string; save: string; saved: string; error: string };
   selectGender: string;
   kanaError: string;
   requiredFieldsError: string;
@@ -17,6 +18,7 @@ export type ProfileUiCopy = {
 export const profileUiCopy: Record<Language, ProfileUiCopy> = {
   ja: {
     placeholders: { nameKanji: "例：山田 太郎（姓と名の間にスペース）", nameKana: "例：やまだ たろう（ひらがな・姓と名の間にスペース）", nameRomaji: "例：YAMADA TARO（姓と名の間にスペース）", city: "例：横浜市 保土ケ谷区 和田町" },
+    nickname: { label: "ニックネーム（呼び名）", optional: "任意", placeholder: "例：しおりん", hint: "画面での呼び名に使います。占いの計算には本名を使います。空にして保存すると削除できます。", save: "保存", saved: "ニックネームを保存しました", error: "保存できませんでした。もう一度お試しください。" },
     selectGender: "選択してください", kanaError: "よみがなはひらがなで入力してください", requiredFieldsError: "必須項目をすべて入力してください",
     parents: { title: "ご両親の情報（任意）", hint: "入力すると、ご両親の生年月日・出生地の波動を掛け合わせて、7つのバースカラーをより精緻に算出します。", father: "父親", mother: "母親", birthDate: "生年月日", toggle: "ご両親の情報を入力する" },
     intro: { eyebrow: "入力前の30秒プレビュー", title: "なぜ、ひとつの占いだけで見ないのか？", body: "生命は宇宙の星々の強大な引力を受けて誕生します。生まれた瞬間と場所における星々の配置が個の特性や基礎を定め、いま天空を巡る星々の位置関係が地球全体の波動となって日々の生命に影響を与えます。\n\nしかし、人生の輪郭を深く映し出す手がかりは生年月日だけではありません。名前の響き、出生時刻や場所、ファミリーでの立ち位置が交差すると、その人らしい強みや迷い方が立体的に見えてきます。\n\n『アゴルメンの羅針盤』は、15以上の占術知見を背景に、入力値から算出される複数の視点を最新AIで統合するアプリです。共鳴する強みと食い違う葛藤をやさしく整理し、今日の過ごし方から大切な決断まで、人生を見つめる導き手として明快に支えます。", inputs: "姓名・生年月日・出生時刻／場所", layers: "名前・数字・星・暦・動物・方位の6つの視点", portrait: "あなたの本質・強み・迷いやすい構造", note: "占術上の参考体験です。未入力情報は推測せず、性格・運勢・未来を断定しません。", cta: "プロフィール入力へ進む" },
@@ -25,6 +27,7 @@ export const profileUiCopy: Record<Language, ProfileUiCopy> = {
   },
   en: {
     placeholders: { nameKanji: "e.g. Taro Yamada (surname and given name)", nameKana: "Enter the name reading in hiragana", nameRomaji: "e.g. YAMADA TARO", city: "e.g. Yokohama, Hodogaya" },
+    nickname: { label: "Nickname", optional: "optional", placeholder: "e.g. Shio", hint: "Shown on screen as what we call you. Calculations keep using your registered name. Save it empty to remove it.", save: "Save", saved: "Nickname saved", error: "Could not save. Please try again." },
     selectGender: "Please choose", kanaError: "Please enter the reading in hiragana", requiredFieldsError: "Please complete all required fields",
     parents: { title: "Parents' details (optional)", hint: "When provided, your parents' birth dates and birthplaces are blended in to refine your seven birth colors.", father: "Father", mother: "Mother", birthDate: "Date of birth", toggle: "Add parents' details" },
     intro: { eyebrow: "30-second preview", title: "Why look through more than one lens?", body: "Life is born beneath the immense gravitational presence of the stars. In divinatory traditions, the sky at the moment and place of birth reflects a person's foundation, while the changing relationships among celestial bodies are read as rhythms that touch life on Earth. Yet a birth date alone cannot reveal the full outline of a life. A name's sound, birth time and place, and position in the family can bring strengths and recurring uncertainty into clearer relief. AGOLMEN'S COMPASS uses the latest AI to unite multiple calculated perspectives informed by more than 15 divinatory traditions. It gently organizes resonant strengths and conflicting tensions, offering clear support from today's choices to important decisions.", inputs: "Name · date · time · place", layers: "Name · numbers · sky · pillars · animal · directions", portrait: "Your nature · strengths · recurring friction", note: "A reflective divination experience. Missing details are never guessed, and personality, fortune, or the future is never treated as certain.", cta: "Enter my profile" },
@@ -33,6 +36,7 @@ export const profileUiCopy: Record<Language, ProfileUiCopy> = {
   },
   "zh-CN": {
     placeholders: { nameKanji: "例：王 小明（姓与名之间留空格）", nameKana: "请用平假名输入姓名读音", nameRomaji: "例：WANG XIAOMING", city: "例：上海市 浦东新区" },
+    nickname: { label: "昵称（称呼）", optional: "可选", placeholder: "例：小明", hint: "用于画面上对你的称呼。占术计算仍使用本名。清空后保存即可删除。", save: "保存", saved: "已保存昵称", error: "保存失败，请重试。" },
     selectGender: "请选择", kanaError: "请输入平假名读音", requiredFieldsError: "请填写所有必填项目",
     parents: { title: "父母信息（可选）", hint: "填写后，将结合父母的出生日期与出生地的波动，更精细地推算您的七种诞生色。", father: "父亲", mother: "母亲", birthDate: "出生日期", toggle: "填写父母信息" },
     intro: { eyebrow: "填写前30秒预览", title: "为什么不只看一种占术？", body: "生命诞生于宇宙星辰强大引力的环绕之中。在占术传统里，出生瞬间与地点的星体配置被视为个人特质与基础的映照，而持续运行的星体关系则被解读为影响地球生命节律的波动。然而，深入描绘人生轮廓的线索并不只有出生日期。姓名的声音、出生时间与地点、在家庭中的位置彼此交汇，会让一个人的优势与迷茫方式更立体地呈现。阿戈尔曼罗盘以15种以上占术知识为背景，通过最新AI统合由输入值计算出的多种视角，温和梳理彼此共鸣的优势与相互冲突的张力，从今天的生活安排到重要决定，为你提供清晰陪伴。", inputs: "姓名・生日・时间／地点", layers: "姓名・数字・天体・四柱・动物・方位", portrait: "本质・优势・反复卡住的结构", note: "这是占术参考体验；不猜测缺失信息，也不把性格、运势或未来说成确定事实。", cta: "开始填写资料" },
@@ -41,6 +45,7 @@ export const profileUiCopy: Record<Language, ProfileUiCopy> = {
   },
   "zh-TW": {
     placeholders: { nameKanji: "例：王 小明（姓與名之間留空格）", nameKana: "請用平假名輸入姓名讀音", nameRomaji: "例：WANG XIAOMING", city: "例：臺北市 信義區" },
+    nickname: { label: "暱稱（稱呼）", optional: "選填", placeholder: "例：小明", hint: "用於畫面上對你的稱呼。占術計算仍使用本名。清空後儲存即可刪除。", save: "儲存", saved: "已儲存暱稱", error: "儲存失敗，請再試一次。" },
     selectGender: "請選擇", kanaError: "請輸入平假名讀音", requiredFieldsError: "請填寫所有必填項目",
     parents: { title: "父母資訊（選填）", hint: "填寫後，將結合父母的出生日期與出生地的波動，更精細地推算您的七種誕生色。", father: "父親", mother: "母親", birthDate: "出生日期", toggle: "填寫父母資訊" },
     intro: { eyebrow: "填寫前30秒預覽", title: "為什麼不只看一種占術？", body: "生命誕生於宇宙星辰強大引力的環繞之中。在占術傳統裡，出生瞬間與地點的星體配置被視為個人特質與基礎的映照，而持續運行的星體關係則被解讀為影響地球生命節律的波動。然而，深入描繪人生輪廓的線索並不只有出生日期。姓名的聲音、出生時間與地點、在家庭中的位置彼此交會，會讓一個人的優勢與迷惘方式更立體地呈現。阿戈爾曼羅盤以17種以上占術知識為背景，透過最新AI統合由輸入值計算出的多種視角，溫和梳理彼此共鳴的優勢與相互衝突的張力，從今天的生活安排到重要決定，為你提供清晰陪伴。", inputs: "姓名・生日・時間／地點", layers: "姓名・數字・天體・四柱・動物・方位", portrait: "本質・優勢・反覆卡住的結構", note: "這是占術參考體驗；不猜測缺失資訊，也不把性格、運勢或未來說成確定事實。", cta: "開始填寫資料" },
@@ -49,6 +54,7 @@ export const profileUiCopy: Record<Language, ProfileUiCopy> = {
   },
   ko: {
     placeholders: { nameKanji: "예: 김 민준 (성과 이름 사이 띄어쓰기)", nameKana: "이름 읽는 법을 히라가나로 입력", nameRomaji: "예: KIM MINJUN", city: "예: 서울특별시 종로구" },
+    nickname: { label: "닉네임 (호칭)", optional: "선택", placeholder: "예: 민이", hint: "화면에서 부르는 이름으로 사용합니다. 점술 계산에는 본명을 사용합니다. 비운 채 저장하면 삭제됩니다.", save: "저장", saved: "닉네임을 저장했습니다", error: "저장하지 못했습니다. 다시 시도해 주세요." },
     selectGender: "선택해 주세요", kanaError: "읽는 법을 히라가나로 입력해 주세요", requiredFieldsError: "필수 항목을 모두 입력해 주세요",
     parents: { title: "부모님 정보(선택)", hint: "입력하면 부모님의 생년월일과 출생지의 파동을 결합해 일곱 가지 탄생 컬러를 더 정밀하게 산출합니다.", father: "아버지", mother: "어머니", birthDate: "생년월일", toggle: "부모님 정보 입력하기" },
     intro: { eyebrow: "입력 전 30초 미리보기", title: "왜 한 가지 점술만 보지 않을까요?", body: "생명은 우주 별들의 거대한 중력 속에서 태어납니다. 점술 전통에서는 태어난 순간과 장소의 별 배치를 개인의 특성과 바탕을 비추는 상징으로 보고, 지금 하늘을 도는 별들의 관계를 지구 생명의 리듬에 닿는 흐름으로 읽습니다. 하지만 삶의 윤곽을 깊이 비추는 단서는 생년월일만이 아닙니다. 이름의 울림, 출생 시간과 장소, 가족 안에서의 위치가 만나면 그 사람다운 강점과 망설임이 더 입체적으로 드러납니다. 아골멘의 나침반은 16가지 이상의 점술 지식을 바탕으로 입력값에서 계산한 여러 관점을 최신 AI로 통합합니다. 서로 공명하는 강점과 엇갈리는 갈등을 따뜻하게 정리해 오늘의 생활부터 중요한 결정까지 또렷하게 돕습니다.", inputs: "이름・생일・시간／장소", layers: "이름・숫자・천체・사주・동물・방위", portrait: "본질・강점・반복되는 막힘", note: "점술 참고 체험이며 누락 정보는 추측하지 않고 성격, 운세, 미래를 확정하지 않습니다.", cta: "프로필 입력하기" },
@@ -57,6 +63,7 @@ export const profileUiCopy: Record<Language, ProfileUiCopy> = {
   },
   es: {
     placeholders: { nameKanji: "Ej.: García Ana (apellido y nombre)", nameKana: "Escribe la lectura del nombre en hiragana", nameRomaji: "Ej.: GARCIA ANA", city: "Ej.: Madrid, Centro" },
+    nickname: { label: "Apodo", optional: "opcional", placeholder: "Ej.: Ani", hint: "Se muestra en pantalla como la forma de llamarte. Los cálculos siguen usando tu nombre registrado. Guárdalo vacío para eliminarlo.", save: "Guardar", saved: "Apodo guardado", error: "No se pudo guardar. Inténtalo de nuevo." },
     selectGender: "Selecciona una opción", kanaError: "Escribe la lectura en hiragana", requiredFieldsError: "Completa todos los campos obligatorios",
     parents: { title: "Datos de tus padres (opcional)", hint: "Si los indicas, las fechas y lugares de nacimiento de tus padres se combinan para refinar tus siete colores de nacimiento.", father: "Padre", mother: "Madre", birthDate: "Fecha de nacimiento", toggle: "Añadir datos de los padres" },
     intro: { eyebrow: "Vista previa de 30 segundos", title: "¿Por qué mirar con más de una lente?", body: "La vida nace bajo la poderosa atracción de las estrellas del universo. En las tradiciones adivinatorias, la configuración celeste del momento y lugar de nacimiento refleja la base personal, mientras que las relaciones cambiantes entre los astros se interpretan como ritmos que alcanzan la vida en la Tierra. Sin embargo, la fecha de nacimiento no es la única pista para contemplar una vida en profundidad. El sonido del nombre, la hora y el lugar de nacimiento y la posición familiar dibujan con más relieve las fortalezas y las dudas. La Brújula de Agolmen usa la IA más reciente para reunir perspectivas calculadas inspiradas en más de 15 tradiciones. Ordena con calidez las fortalezas que resuenan y las tensiones que contrastan, y acompaña con claridad desde la vida cotidiana hasta las decisiones importantes.", inputs: "Nombre · fecha · hora · lugar", layers: "Nombre · números · cielo · pilares · animal · direcciones", portrait: "Esencia · fortalezas · fricciones recurrentes", note: "Experiencia orientativa de artes adivinatorias: no inventa datos ni afirma como ciertos la personalidad, la fortuna o el futuro.", cta: "Introducir mi perfil" },
@@ -65,6 +72,7 @@ export const profileUiCopy: Record<Language, ProfileUiCopy> = {
   },
   fr: {
     placeholders: { nameKanji: "Ex. : Martin Léa (nom et prénom)", nameKana: "Saisissez la lecture du nom en hiragana", nameRomaji: "Ex. : MARTIN LEA", city: "Ex. : Paris, 5e arrondissement" },
+    nickname: { label: "Surnom", optional: "facultatif", placeholder: "Ex. : Léa", hint: "Affiché à l’écran pour vous désigner. Les calculs utilisent toujours votre nom enregistré. Enregistrez-le vide pour le supprimer.", save: "Enregistrer", saved: "Surnom enregistré", error: "Enregistrement impossible. Veuillez réessayer." },
     selectGender: "Veuillez choisir", kanaError: "Saisissez la lecture en hiragana", requiredFieldsError: "Remplissez tous les champs obligatoires",
     parents: { title: "Informations sur vos parents (facultatif)", hint: "Si vous les indiquez, les dates et lieux de naissance de vos parents sont combinés pour affiner vos sept couleurs de naissance.", father: "Père", mother: "Mère", birthDate: "Date de naissance", toggle: "Ajouter les informations des parents" },
     intro: { eyebrow: "Aperçu en 30 secondes", title: "Pourquoi croiser plusieurs regards ?", body: "La vie naît sous la puissante attraction des étoiles de l’univers. Dans les traditions divinatoires, la configuration du ciel au moment et au lieu de naissance reflète les fondations d’une personne, tandis que les relations changeantes entre les astres sont lues comme des rythmes qui touchent la vie sur Terre. Pourtant, la date de naissance n’est pas le seul indice pour éclairer une vie en profondeur. La sonorité du nom, l’heure et le lieu de naissance ainsi que la place dans la famille donnent plus de relief aux forces et aux hésitations. La Boussole d’Agolmen utilise l’IA la plus récente pour réunir plusieurs perspectives calculées inspirées de plus de 15 traditions. Elle organise avec douceur les forces qui résonnent et les tensions qui divergent, afin d’accompagner clairement le quotidien comme les décisions importantes.", inputs: "Nom · date · heure · lieu", layers: "Nom · nombres · ciel · piliers · animal · directions", portrait: "Nature · forces · tensions récurrentes", note: "Expérience divinatoire indicative : aucune donnée manquante n’est inventée et rien n’est affirmé comme certain sur la personnalité, la chance ou l’avenir.", cta: "Saisir mon profil" },

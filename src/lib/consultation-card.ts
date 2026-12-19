@@ -73,6 +73,8 @@ export function consultationCard(
   },
   language: Language,
   plan: Plan,
+  /** Extra display names to hide, such as the owner's nickname. */
+  extraPrivate: string[] = [],
 ): ShareCardData {
   const colors = birthColorSpectrum(profile);
   const palette = colors
@@ -81,7 +83,7 @@ export function consultationCard(
         : [colors.main, colors.sub, colors.money, colors.love, colors.health, colors.mind]
       ).map((color) => ({ label: localizeBirthColorName(color.name, language), code: color.code }))
     : [];
-  const privateValues = [profile.nameKanji ?? "", profile.nameKana ?? "", profile.nameRomaji ?? "", profile.birthDate, profile.birthTime, profile.birthPlace, profile.birthCity ?? ""];
+  const privateValues = [profile.nameKanji ?? "", profile.nameKana ?? "", profile.nameRomaji ?? "", profile.birthDate, profile.birthTime, profile.birthPlace, profile.birthCity ?? "", ...extraPrivate];
   return {
     kind: "consultation",
     fullContent: true,
@@ -99,6 +101,7 @@ export function consultationCard(
         profile.birthTime,
         profile.birthPlace,
         profile.birthCity ?? "",
+        ...extraPrivate,
       ]),
     ],
     palette,

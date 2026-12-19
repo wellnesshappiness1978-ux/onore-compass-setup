@@ -12,6 +12,7 @@ import { profileStorageCopy } from "@/lib/profile-storage-copy";
 import { AgolmenLoading, AgolmenLogo } from "./AgolmenSpiral";
 import { finalizePersonalName } from "@/lib/name-format";
 import { profileUiCopy } from "@/lib/profile-ui-copy";
+import { NICKNAME_MAX, normalizeNickname, useOwnerNickname } from "@/lib/owner-nickname";
 
 export type UserProfile = {
   nameKanji: string;
@@ -44,7 +45,7 @@ const chipBase =
 const chipSelected = "border-primary/80 bg-primary/15 text-primary shadow-champagne";
 const chipIdle = "border-primary/15 bg-background/40 text-foreground hover:border-primary/45 hover:bg-primary/5";
 
-type Props = { onComplete: (profile: UserProfile) => Promise<void>; language: Language; signedIn: boolean; initialProfile?: UserProfile; onLanguageChange?: (language: Language) => void };
+type Props = { onComplete: (profile: UserProfile, nickname?: string) => Promise<void>; language: Language; signedIn: boolean; initialProfile?: UserProfile; onLanguageChange?: (language: Language) => void };
 
 export default function Onboarding({ onComplete, language, signedIn, initialProfile, onLanguageChange }: Props) {
   const t = translations[language];
@@ -69,6 +70,9 @@ export default function Onboarding({ onComplete, language, signedIn, initialProf
     siblingOrder: "",
   });
 
+  const storedNickname = useOwnerNickname();
+  const [nicknameDraft, setNicknameDraft] = useState<string | null>(null);
+  const nickname = nicknameDraft ?? storedNickname;
   const [genderChosen, setGenderChosen] = useState(Boolean(initialProfile));
   useEffect(() => { window.scrollTo(0, 0); }, [introVisible, step]);
   const set = <K extends keyof UserProfile>(key: K, value: UserProfile[K]) =>
@@ -99,7 +103,7 @@ export default function Onboarding({ onComplete, language, signedIn, initialProf
         birthTimeUnknown: profile.birthTimeUnknown || profile.birthTime === "",
         father: validParent(profile.father),
         mother: validParent(profile.mother),
-      });
+      }, normalizeNickname(nickname));
     } catch {
       setSaveError(true);
     } finally {
@@ -178,6 +182,11 @@ export default function Onboarding({ onComplete, language, signedIn, initialProf
                   <input id="name-romaji" maxLength={60} placeholder={ui.placeholders.nameRomaji} value={profile.nameRomaji} onChange={(e) => set("nameRomaji", e.target.value)} onBlur={(e) => set("nameRomaji", finalizePersonalName(e.target.value, true))} className={inputClass} />
                   {profile.nameRomaji && !/^[A-Za-z][A-Za-z\s'-]*$/.test(profile.nameRomaji.trim()) && <p role="alert" className="mt-1 text-xs text-destructive">{pt.romajiError}</p>}
                   <p className="mt-1 text-xs text-muted-foreground">{pt.romajiHint}</p>
+                </div>
+                <div>
+                  <label htmlFor="name-nickname" className="mb-2 block font-serif text-sm font-semibold text-primary">{ui.nickname.label} <span className="text-xs font-normal text-primary/70">{ui.nickname.optional}</span></label>
+                  <input id="name-nickname" maxLength={NICKNAME_MAX} placeholder={ui.nickname.placeholder} value={nickname} aria-describedby="name-nickname-hint" onChange={(e) => setNicknameDraft(e.target.value)} className={inputClass} />
+                  <p id="name-nickname-hint" className="mt-1 text-xs text-muted-foreground">{ui.nickname.hint}</p>
                 </div>
               </div>
               <div>

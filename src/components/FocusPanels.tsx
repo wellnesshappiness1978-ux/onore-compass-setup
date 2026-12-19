@@ -34,6 +34,7 @@ import DeeperEssenceSections from './DeeperEssenceSections';
 import { SacredDisclosure } from './ui/sacred-disclosure';
 import { readingFallback, useReadingFallback } from '@/lib/reading-fallback';
 import ReadingFallbackNotice from '@/components/ReadingFallbackNotice';
+import { useOwnerNickname } from '@/lib/owner-nickname';
 
 const mainColor = (m: TeamMember) => birthColorSpectrum(memberToProfile(m))?.main ?? null;
 
@@ -41,6 +42,7 @@ const mainColor = (m: TeamMember) => birthColorSpectrum(memberToProfile(m))?.mai
 export function FocusSettingsCard({ language, plan }: { language: Language; plan: Plan }) {
   const ctx = useFocus();
   const t = focusCopy[language];
+  const ownerNickname = useOwnerNickname();
   const [draft, setDraft] = useState<import("@/lib/focus").Focus | undefined>(undefined);
   const [saving, setSaving] = useState(false);
   if (!ctx) return null;
@@ -63,7 +65,7 @@ export function FocusSettingsCard({ language, plan }: { language: Language; plan
       <div className="mt-2 grid grid-cols-3 gap-2">{kinds.map(k => <Button key={k} type="button" variant={f.targetKind === k ? "default" : "outline"} aria-pressed={f.targetKind === k} onClick={() => set({ targetKind: k, targetId: k === "self" ? null : (k === "family" ? ctx.members[0]?.id : ctx.groups[0]?.id) ?? null })}>{t[k]}</Button>)}</div>
       {f.targetKind !== "self" && (() => {
         // The account owner always leads the people list; choosing the owner resets the subject to self.
-        const options = f.targetKind === "family" ? ownerFirstOptions(ctx.members, ctx.owner, language) : ctx.groups.map((g, i) => ({ id: g.id, label: groupDisplayName(g, i, language) }));
+        const options = f.targetKind === "family" ? ownerFirstOptions(ctx.members, ctx.owner, language, ownerNickname) : ctx.groups.map((g, i) => ({ id: g.id, label: groupDisplayName(g, i, language) }));
         return options.length ? <select aria-label={f.targetKind === "family" ? t.choosePerson : t.chooseGroup} value={f.targetId ?? ""} onChange={e => e.target.value === OWNER_OPTION_ID ? set({ targetKind: "self", targetId: null }) : set({ targetId: e.target.value })} className="mt-2 min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm">{options.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select> : <p className="mt-2 text-xs text-muted-foreground">{t.none}</p>;
       })()}
       <Button className="mt-4 w-full" disabled={saving || (f.targetKind !== "self" && !f.targetId)} onClick={async () => { setSaving(true); try { await ctx.setFocus(f); setDraft(undefined); toast.success(t.saved); } catch { toast.error("Error"); } finally { setSaving(false); } }}>{t.save}</Button>
@@ -83,14 +85,15 @@ const resetLabel: Record<Language, { short: string; subject: string; goal: strin
 };
 
 /** Fixed header badge: who the readings are about; tap opens the focus settings. */
-export function SubjectHeaderBadge({ language, ownerName, onOpen }: { language: Language; ownerName: string; onOpen: () => void }) {
+export function SubjectHeaderBadge({ language, ownerName, nickname = "", onOpen }: { language: Language; ownerName: string; nickname?: string; onOpen: () => void }) {
   const ctx = useFocus();
   if (!ctx) return <span aria-hidden="true" />;
   const t = focusCopy[language];
   const self = selfReadingLabel[language];
   const who = ctx.group ? (subjectWord(ctx, language) ?? ctx.label(language)) : ctx.member ? `${subjectWord(ctx, language) ?? ctx.label(language)}（${t.family}）` : `${self}${ownerName ? `（${ownerName}）` : ""}`;
   const goal = goalText(ctx.focus, language) || reminderUiCopy[language].free;
-  const subject = ctx.group || ctx.member ? who : self;
+  // Owners without a nickname keep the plain self label.
+  const subject = ctx.group || ctx.member ? who : nickname ? `${self}（${nickname}）` : self;
   const isSelf = ctx.focus.targetKind === "self";
   const isFree = !goalText(ctx.focus, language);
   const reset = resetLabel[language];

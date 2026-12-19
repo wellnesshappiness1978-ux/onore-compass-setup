@@ -16,7 +16,7 @@ export async function saveCloudReading(key: string, value: unknown) {
   if (!session.session) return;
   const identity = `${session.session.user.id}:${key}`;
   if (uploaded.has(identity)) return;
-  const { error } = await supabase.from('reading_device_cache').upsert({user_id:session.session.user.id,cache_key:await digest(key),local_key:key,result:JSON.parse(JSON.stringify(value)) as Json,updated_at:new Date().toISOString()});
+  const { error } = await supabase.from('reading_device_cache').upsert({user_id:session.session.user.id,cache_key:await digest(key),local_key:key,result:JSON.parse(JSON.stringify(value)) as NonNullable<Json>,updated_at:new Date().toISOString()});
   if (error) throw error;
   uploaded.add(identity);
 }

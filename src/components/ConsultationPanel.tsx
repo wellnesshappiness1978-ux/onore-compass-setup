@@ -59,6 +59,7 @@ import {
   deleteConsultationBookmark,
 } from "@/lib/consultation-bookmarks.functions";
 import { consultationCard } from "@/lib/consultation-card";
+import { useOwnerNickname, withNicknameHidden } from "@/lib/owner-nickname";
 import ShareCardButton from "./ShareCardButton";
 import {
   Dialog,
@@ -101,6 +102,7 @@ export default function ConsultationPanel({
   focusTargetId = null,
   goal = "",
 }: Props & { focusTargetId?: string | null; goal?: string }) {
+  const ownerNickname = useOwnerNickname();
   const plan = normalizePlan(inputPlan);
   const actualPlan = normalizePlan(inputActualPlan);
   const listMembers = useServerFn(listTeamMembers);
@@ -543,6 +545,7 @@ export default function ConsultationPanel({
                         targetProfile,
                         language,
                         plan,
+                        withNicknameHidden([], ownerNickname),
                       )}
                     />
                   </MessageActions>

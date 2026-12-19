@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { readMyProfile, saveMyProfile } from "@/lib/profile-storage.functions";
+import { normalizeNickname, setOwnerNickname } from "@/lib/owner-nickname";
 import { profileStorageCopy } from "@/lib/profile-storage-copy";
 import { clearReadingCaches } from "@/lib/reading-cache";
 import { type Language } from "@/lib/translations";
@@ -38,6 +39,12 @@ export const Route = createFileRoute("/app")({
 });
 
 const LOCAL_KEY = "onore-profile";
+/** The display-only nickname is kept out of the profile object so reading inputs and cache keys never change. */
+const splitNickname = (saved: (UserProfile & { nickname?: string }) | null): { profile: UserProfile | null; nickname: string } => {
+  if (!saved) return { profile: null, nickname: "" };
+  const { nickname = "", ...profile } = saved;
+  return { profile, nickname };
+};
 const readLocal = (): UserProfile | null => {
   try { const raw = window.localStorage.getItem(LOCAL_KEY); return raw ? (JSON.parse(raw) as UserProfile) : null; } catch { return null; }
 };
@@ -71,10 +78,11 @@ function Index() {
     const owner = loadedUser.current;
     if (!owner) return;
     try {
-      const saved = await read();
+      const { profile: saved, nickname } = splitNickname(await read() as (UserProfile & { nickname?: string }) | null);
       if (loadedUser.current !== owner) return;
-      writeLocal(saved as UserProfile | null);
-      setProfile(current => JSON.stringify(current) === JSON.stringify(saved) ? current : saved as UserProfile | null);
+      writeLocal(saved);
+      if (saved) setOwnerNickname(nickname);
+      setProfile(current => JSON.stringify(current) === JSON.stringify(saved) ? current : saved);
     } catch { /* Retain the last successful profile while offline. */ }
   });
 
@@ -96,10 +104,10 @@ function Index() {
       setProfile(null);
       setEditing(false);
       try {
-        const saved = (await read()) as UserProfile | null;
+        const { profile: saved, nickname } = splitNickname((await read()) as (UserProfile & { nickname?: string }) | null);
         if (active && sequence === loadSequence.current) {
           const next = saved ?? readLocal();
-          if (saved) writeLocal(saved);
+          if (saved) { writeLocal(saved); setOwnerNickname(nickname); }
           loadedUser.current = data.user.id;
           setProfile(next); setError(null);
         }
@@ -120,11 +128,12 @@ function Index() {
     return () => { active = false; ++loadSequence.current; subscription.unsubscribe(); };
   }, [read]);
 
-  const saveProfile = async (next: UserProfile) => {
+  const saveProfile = async (next: UserProfile, nickname?: string) => {
     if (userId) {
-      const saved = await save({ data: next });
+      const saved = await save({ data: nickname === undefined ? next : { ...next, nickname: normalizeNickname(nickname) } });
       next = { ...next, father: saved.father, mother: saved.mother };
     }
+    if (nickname !== undefined) setOwnerNickname(nickname);
     writeLocal(next);
     setProfile(next);
     setEditing(false);
@@ -143,6 +152,7 @@ function Index() {
     setUserId(null);
     setEditing(false);
     writeLocal(null);
+    setOwnerNickname("");
     clearReadingCaches();
     await supabase.auth.signOut();
   };

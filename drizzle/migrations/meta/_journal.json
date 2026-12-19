@@ -239,6 +239,13 @@
       "when": 1795074483266,
       "tag": "0033_invitation_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797658838873,
+      "tag": "0034_add_profile_nickname",
+      "breakpoints": true
     }
   ]
 }

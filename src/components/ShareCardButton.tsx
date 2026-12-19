@@ -9,6 +9,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
+import { useFocus } from "./FocusProvider";
+import { shownShareNames, useOwnerNickname, withNicknameHidden } from "@/lib/owner-nickname";
 import { Checkbox } from "@/components/ui/checkbox";
 import { APP_SHARE_URL, privateShareText, shareCardFiles, shareCopyText, shareSectionsOf, shareSummaryText, shareUi, snsIntentUrl, type SnsTarget } from "@/lib/share-content";
 import type { Language } from "@/lib/translations";
@@ -48,6 +50,10 @@ export default function ShareCardButton({
   const [url, setUrl] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const [includeName, setIncludeName] = useState(false);
+  // Hiding names also hides the owner's nickname; shown names print the nickname instead of the owner's registered name.
+  const ownerNickname = useOwnerNickname();
+  const owner = useFocus()?.owner;
+  const ownerKanji = owner?.nameKanji ?? "", ownerRomaji = owner?.nameRomaji ?? "";
   const [rendering, setRendering] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [scope, setScope] = useState<"all" | "select">("all");
@@ -90,11 +96,12 @@ export default function ShareCardButton({
         const ids = chosenKey ? chosenKey.split("|") : [];
         const picked = all.filter((s) => ids.includes(s.id));
         if (all.length && !picked.length) { setRendering(false); setStatus(ui.empty); return; }
+        const hidden = withNicknameHidden(source.names, ownerNickname);
         const usesSections = Boolean(source.sections) || all.length > 1 || source.fullContent;
         const body = usesSections ? picked.map((s) => (s.title ? `${s.title}\n${s.text}` : s.text)) : source.lines;
         const canvases = await renderShareCards(
           format,
-          { ...source, fullContent: source.fullContent || picked.length > 1 || undefined, title: privateShareText(source.title, source.names, includeName), caution: source.caution ? privateShareText(source.caution, source.names, includeName) : undefined, names: includeName ? source.names : [], lines: body.map((line) => privateShareText(line, source.names, includeName)), photos: picked.filter((s) => s.image).map((s) => ({ src: s.image!, caption: privateShareText(`${s.title}\n${s.text}`, source.names, includeName) })) },
+          { ...source, fullContent: source.fullContent || picked.length > 1 || undefined, title: privateShareText(source.title, hidden, includeName), caution: source.caution ? privateShareText(source.caution, hidden, includeName) : undefined, names: includeName ? shownShareNames(source.names, { nameKanji: ownerKanji, nameRomaji: ownerRomaji }, ownerNickname) : [], lines: body.map((line) => privateShareText(line, hidden, includeName)), photos: picked.filter((s) => s.image).map((s) => ({ src: s.image!, caption: privateShareText(`${s.title}\n${s.text}`, source.names, includeName) })) },
           language,
         );
         if (!active) return;
@@ -115,7 +122,7 @@ export default function ShareCardButton({
       active = false;
       imageUrls.forEach((u) => URL.revokeObjectURL(u));
     };
-  }, [open, payload, language, format, includeName, loading, chosenKey]);
+  }, [open, payload, language, format, includeName, loading, chosenKey, ownerNickname, ownerKanji, ownerRomaji]);
 
   useEffect(() => {
     if (data?.kind !== "identity" || !autoOpen) return;
@@ -134,10 +141,11 @@ export default function ShareCardButton({
     setStatus(t.saved);
   };
   const isApp = data?.kind === "app";
+  const hiddenData = (d: ShareCardData) => ({ ...d, names: withNicknameHidden(d.names, ownerNickname) });
   const pickedSections = available.filter((s) => chosen.includes(s.id));
   // Reading shares carry the card image and its summary; only the app introduction carries the public link.
-  const summary = data ? (isApp ? `${data.title} ${ui.tagline}\n${link}` : shareSummaryText(data, pickedSections, includeName, t.hashtags)) : "";
-  const copyTextOf = () => (data ? shareCopyText(data, pickedSections, includeName) : "");
+  const summary = data ? (isApp ? `${data.title} ${ui.tagline}\n${link}` : shareSummaryText(hiddenData(data), pickedSections, includeName, t.hashtags)) : "";
+  const copyTextOf = () => (data ? shareCopyText(hiddenData(data), pickedSections, includeName) : "");
   const shareFiles = async (target?: SnsTarget) => {
     if (!pages.length || sharing || !data) return;
     const files = pages.map((page, i) => new File([page.blob], pages.length > 1 ? filename.replace(".png", `-${i + 1}.png`) : filename, { type: "image/png" }));
@@ -148,7 +156,7 @@ export default function ShareCardButton({
       if (outcome === "all" || outcome === "one") { setStatus(t.shared); return; }
       if (outcome === "aborted") return;
       save();
-      if (target === "x" || target === "line") window.open(snsIntentUrl(target, isApp ? summary : shareSummaryText(data, pickedSections, includeName, t.hashtags, target === "x" ? 110 : 400)), "_blank", "noopener,noreferrer");
+      if (target === "x" || target === "line") window.open(snsIntentUrl(target, isApp ? summary : shareSummaryText(hiddenData(data), pickedSections, includeName, t.hashtags, target === "x" ? 110 : 400)), "_blank", "noopener,noreferrer");
       try { await navigator.clipboard.writeText(isApp ? summary : copyTextOf()); setStatus(ui.shareFallback); } catch { setStatus(ui.snsNote); }
     } finally {
       setSharing(false);

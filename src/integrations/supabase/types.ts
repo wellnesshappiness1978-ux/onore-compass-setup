@@ -21,6 +21,7 @@ export type Database = {
           user_id: string
           value: string | null
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -42,6 +43,7 @@ export type Database = {
           reason: string
           status: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           provider: string
@@ -60,16 +62,17 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          messages: Json
+          messages: NonNullable<Json>
           pending_at: string | null
           title: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          messages?: Json
+          messages?: NonNullable<Json>
           pending_at?: string | null
           title?: string
           updated_at?: string
@@ -78,7 +81,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          messages?: Json
+          messages?: NonNullable<Json>
           pending_at?: string | null
           title?: string
           updated_at?: string
@@ -95,6 +98,7 @@ export type Database = {
           message_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -122,6 +126,7 @@ export type Database = {
           usage_day: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -148,6 +153,7 @@ export type Database = {
           used: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           feature: string
           updated_at?: string
@@ -171,16 +177,17 @@ export type Database = {
           id: string
           methodology: string
           profile_version: string
-          result: Json
+          result: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           art_id: string
           created_at?: string
           id?: string
           methodology: string
           profile_version: string
-          result: Json
+          result: NonNullable<Json>
           user_id: string
         }
         Update: {
@@ -189,7 +196,7 @@ export type Database = {
           id?: string
           methodology?: string
           profile_version?: string
-          result?: Json
+          result?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -204,6 +211,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: string | null
@@ -237,6 +245,7 @@ export type Database = {
           max_uses_ios: number
           plan_tier: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -275,6 +284,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           debug_expires_at?: string | null
           debug_previous_plan?: string | null
@@ -314,6 +324,7 @@ export type Database = {
           name_kana: string
           name_kanji: string
           name_romaji: string
+          nickname: string
           parents: Json | null
           profile_version: string
           sibling_order: string
@@ -322,6 +333,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           birth_city?: string
           birth_date?: string | null
@@ -336,6 +348,7 @@ export type Database = {
           name_kana?: string
           name_kanji?: string
           name_romaji?: string
+          nickname?: string
           parents?: Json | null
           profile_version?: string
           sibling_order?: string
@@ -358,6 +371,7 @@ export type Database = {
           name_kana?: string
           name_kanji?: string
           name_romaji?: string
+          nickname?: string
           parents?: Json | null
           profile_version?: string
           sibling_order?: string
@@ -371,19 +385,20 @@ export type Database = {
       push_devices: {
         Row: {
           language: string
-          last_sent: Json
+          last_sent: NonNullable<Json>
           paused: boolean
-          reminders: Json
+          reminders: NonNullable<Json>
           timezone: string
           token: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           language?: string
-          last_sent?: Json
+          last_sent?: NonNullable<Json>
           paused?: boolean
-          reminders?: Json
+          reminders?: NonNullable<Json>
           timezone?: string
           token: string
           updated_at?: string
@@ -391,9 +406,9 @@ export type Database = {
         }
         Update: {
           language?: string
-          last_sent?: Json
+          last_sent?: NonNullable<Json>
           paused?: boolean
-          reminders?: Json
+          reminders?: NonNullable<Json>
           timezone?: string
           token?: string
           updated_at?: string
@@ -405,21 +420,22 @@ export type Database = {
         Row: {
           cache_key: string
           local_key: string | null
-          result: Json
+          result: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cache_key: string
           local_key?: string | null
-          result: Json
+          result: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
           cache_key?: string
           local_key?: string | null
-          result?: Json
+          result?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -435,6 +451,7 @@ export type Database = {
           subject: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -464,6 +481,7 @@ export type Database = {
           nickname: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -504,6 +522,7 @@ export type Database = {
           skills: string[]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           birth_city?: string
           birth_date: string
@@ -556,6 +575,7 @@ export type Database = {
           used_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code_id: string
           id?: string
@@ -586,6 +606,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -604,6 +625,7 @@ export type Database = {
           email: string
           note: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -621,10 +643,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      am_i_vip_whitelisted: { Args: never; Returns: boolean }
-      can_switch_test_plan: { Args: never; Returns: boolean }
-      claim_vip_whitelist: { Args: never; Returns: boolean }
-      consultation_usage_status: { Args: never; Returns: Json }
+      am_i_vip_whitelisted: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      can_switch_test_plan: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      claim_vip_whitelist: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      consultation_usage_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       consume_daily_usage: {
         Args: { p_day: string; p_feature: string }
         Returns: number
@@ -633,7 +667,10 @@ export type Database = {
         Args: { p_feature: string }
         Returns: number
       }
-      current_plan_daily_usage_limit: { Args: never; Returns: number }
+      current_plan_daily_usage_limit: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       effective_membership_plan: {
         Args: { p_user_id: string }
         Returns: string
@@ -649,7 +686,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      my_membership_plan: { Args: never; Returns: string }
+      my_membership_plan: { Args: Record<PropertyKey, never>; Returns: string }
       plan_consultation_usage_limit: {
         Args: { p_plan: string }
         Returns: number

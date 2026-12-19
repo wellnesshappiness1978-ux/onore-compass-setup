@@ -4,6 +4,8 @@ import SiblingSelect from "./SiblingSelect";
 import { traitsNavigationLabel } from "@/lib/focus";
 import { ArtsGuide } from "./ArtsGuide";
 import ProfileEditor from "./ProfileEditor";
+import NicknameField from "./NicknameField";
+import { ownerDisplayName, useOwnerNickname } from "@/lib/owner-nickname";
 import SelfCoreCard from "./SelfCoreCard";
 import ShareCardButton from "./ShareCardButton";
 import { AgolmenLoading, AgolmenLogo } from "./AgolmenSpiral";
@@ -670,6 +672,7 @@ function FocusedToday({ language, render, plan, onUpgrade }: { language: Languag
 }
 
 export default function Dashboard({ profile, onEdit, onProfileChange, language, onLanguageChange, signedIn = false, accountControl }: Props) {
+  const ownerNickname = useOwnerNickname();
   const t = dashboardTranslations[language];
   const base = translations[language];
   const [tab, setTab] = useState<Tab>("home");
@@ -884,7 +887,7 @@ export default function Dashboard({ profile, onEdit, onProfileChange, language, 
         <Button size="icon" variant="ghost" onClick={() => goToTab("home")} aria-label={t.home} title={t.home} aria-current={tab === "home" ? "page" : undefined} className="size-10 shrink-0 text-primary [&_svg]:size-6">
           <Home className="size-7" strokeWidth={1.8} />
         </Button>
-        <SubjectHeaderBadge language={language} ownerName={profile.nameKanji || profile.nameRomaji} onOpen={() => { goToTab("settings"); window.setTimeout(() => { const el = document.getElementById("focus-settings") as HTMLDetailsElement | null; if (el) { el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" }); } }, 150); }} />
+        <SubjectHeaderBadge language={language} ownerName={ownerDisplayName(profile, ownerNickname)} nickname={ownerNickname} onOpen={() => { goToTab("settings"); window.setTimeout(() => { const el = document.getElementById("focus-settings") as HTMLDetailsElement | null; if (el) { el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" }); } }, 150); }} />
         <div className="flex min-w-0 items-center justify-self-end gap-1">
         <HeaderBgm language={language} plan={previewPlan} onUpgrade={() => { goToTab("settings"); window.setTimeout(() => document.getElementById("membership-plans")?.scrollIntoView({ behavior: "smooth", block: "start" }), 100); }} />
         <LanguageSelector inline language={language} onChange={onLanguageChange} />
@@ -1067,6 +1070,7 @@ export default function Dashboard({ profile, onEdit, onProfileChange, language, 
           {modal === "profile" ? (
             <>
               <ProfileRows profile={profile} language={language} />
+              <NicknameField language={language} signedIn={signedIn} />
               <Button
                 variant="champagne"
                 onClick={() => {
