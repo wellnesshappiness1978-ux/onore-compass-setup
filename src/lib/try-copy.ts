@@ -5,10 +5,11 @@ type PlanCopy = { name: string; catch: string; features: string[]; sample: Sampl
 export type TryCopy = {
   back: string; title: string; intro: string; tablist: string; sampleTitle: string; sampleTag: string; lock: string; startFree: string; purchase: string;
   price: (monthly: string, yearly: string) => string; limits: (consult: number | null, compat: number) => string;
-  plans: Record<"free" | "standard" | "vip" | "b2b", PlanCopy>;
+  plans: Record<"free" | "standard" | "vip" | "b2b" | "b2b-premium", PlanCopy>;
 };
 
-function build(t: Omit<TryCopy, "plans">, names: [string, string, string, string], catches: [string, string, string, string], f: [string[], string[], string[], string[]], x: { word: Sample; action: Sample; compat: Sample; night: Sample; strength: Sample; day: Sample }): TryCopy {
+type Base = Omit<TryCopy, "plans"> & { plans: Omit<TryCopy["plans"], "b2b-premium"> };
+function build(t: Omit<TryCopy, "plans">, names: [string, string, string, string], catches: [string, string, string, string], f: [string[], string[], string[], string[]], x: { word: Sample; action: Sample; compat: Sample; night: Sample; strength: Sample; day: Sample }): Base {
   return { ...t, plans: {
     free: { name: names[0], catch: catches[0], features: f[0], sample: [x.word] },
     standard: { name: names[1], catch: catches[1], features: f[1], sample: [x.word, x.action] },
@@ -17,7 +18,7 @@ function build(t: Omit<TryCopy, "plans">, names: [string, string, string, string
   } };
 }
 
-export const tryCopy: Record<Language, TryCopy> = {
+const base: Record<Language, Base> = {
   ja: build({ back: "← 公式サイトへ戻る", title: "プランお試し体験", intro: "各プランで見える画面をサンプルで体験できます。ここに表示される内容は架空の例で、実際の機能や会員資格は変わりません。", tablist: "プラン", sampleTitle: "サンプル画面", sampleTag: "（サンプル）", lock: "上位プランではさらに多くのカードが開きます。", startFree: "無料でアプリを始める", purchase: "プランの詳細と購入", price: (m, y) => `月額 ${m}／年額 ${y}`, limits: (c, k) => `AI相談：1日${c === null ? "無制限" : `${c}回`}／相性診断：1日${k}回` },
     ["無料", "スタンダード", "VIP", "ファミリー"], ["まずは自分の核を知る", "毎日の指針を細やかに", "深い相性と宇宙のアート", "大切な人と一緒に読む"],
     [["あなたの特性（多層診断の概要）", "バースカラー1色", "今日の運勢の基本カード", "開運フード1品"], ["無料の全機能", "バースカラー7色と曼陀羅アート", "開運フード3品と星音のBGM", "詳しい今日の運勢カード"], ["スタンダードの全機能", "相性の詳細レポート", "コズミック・ジェネシス（誕生の星空アート）", "夜のリセット鑑定"], ["VIPの全機能", "ファミリー名簿とグループ診断", "相性マップと共同の方位・日取り", "グループの運気アップフラワー"]],
@@ -47,3 +48,19 @@ export const tryCopy: Record<Language, TryCopy> = {
     [["Vos traits (aperçu de la lecture en strates)", "Une couleur de naissance", "Carte essentielle du jour", "Un plat porte-bonheur"], ["Tout Gratuit", "Sept couleurs de naissance et mandala", "Trois plats porte-bonheur et musique stellaire", "Cartes du jour détaillées"], ["Tout Standard", "Rapport d’affinité détaillé", "Cosmic Genesis (art de votre ciel natal)", "Lecture de réinitialisation du soir"], ["Tout VIP", "Liste familiale et lecture de groupe", "Carte d’affinités avec directions et dates communes", "Fleur porte-bonheur du groupe"]],
     { word: { heading: "Le mot du jour", body: "Votre force est un jugement serein. Réglez vos messages importants le matin pour suivre le courant." }, action: { heading: "Geste porte-bonheur", body: "Rangez un seul coin du bureau et ajoutez une touche de votre couleur porte-bonheur, vert tendre." }, compat: { heading: "Affinités en détail", body: "Sa force est la rapidité d’action. La relation se stabilise quand vous fixez le cap et que l’autre passe à l’action." }, night: { heading: "Réinitialisation du soir", body: "Notez une chose réussie aujourd’hui et choisissez le premier pas de demain avant de vous reposer." }, strength: { heading: "La force du groupe", body: "Vos différences se complètent. Partager un souhait chacun, une fois par semaine, approfondit l’harmonie." }, day: { heading: "Un jour propice partagé", body: "Ce mois-ci, le week-end de la deuxième semaine se prête à commencer ensemble quelque chose de nouveau." } }),
 };
+
+/** Family Premium tab: the same four-part shape as the other plans. */
+const premium: Record<Language, { name: string; catch: string; features: string[]; extra: Sample }> = {
+  ja: { name: "ファミリープレミアム", catch: "大人数の集まりをまとめて読む", features: ["ファミリーの全機能", "登録できる人数 100人まで", "グループ 30組まで", "専用のデザインテーマ"], extra: { heading: "集まりごとの読み解き", body: "親族、仕事の仲間、友人など、集まりごとに強みと役割の組み合わせを見比べられます。" } },
+  en: { name: "Family Premium", catch: "Read large circles together", features: ["Everything in Family", "Up to 100 registered people", "Up to 30 groups", "Exclusive design themes"], extra: { heading: "Reading each circle", body: "Compare strengths and roles across relatives, colleagues and friends, one circle at a time." } },
+  "zh-CN": { name: "家庭尊享", catch: "一起解读更多的人", features: ["家庭方案全部功能", "最多登记100人", "最多30个群组", "专属设计主题"], extra: { heading: "各群组的解读", body: "可按亲属、工作伙伴、朋友等群组，对比各自的优势与角色搭配。" } },
+  "zh-TW": { name: "家庭尊享", catch: "一起解讀更多的人", features: ["家庭方案全部功能", "最多登記100人", "最多30個群組", "專屬設計主題"], extra: { heading: "各群組的解讀", body: "可依親屬、工作夥伴、朋友等群組，對照各自的優勢與角色搭配。" } },
+  ko: { name: "패밀리 프리미엄", catch: "많은 사람의 모임을 함께 읽기", features: ["패밀리의 모든 기능", "최대 100명 등록", "그룹 최대 30개", "전용 디자인 테마"], extra: { heading: "모임별 해석", body: "친족, 직장 동료, 친구 등 모임마다 강점과 역할의 조합을 비교할 수 있습니다." } },
+  es: { name: "Familia Premium", catch: "Leer juntos a grupos grandes", features: ["Todo lo de Familia", "Hasta 100 personas registradas", "Hasta 30 grupos", "Temas de diseño exclusivos"], extra: { heading: "Lectura por grupo", body: "Compara fortalezas y roles entre familiares, compañeros de trabajo y amistades, grupo a grupo." } },
+  fr: { name: "Famille Premium", catch: "Lire ensemble de grands cercles", features: ["Tout Famille", "Jusqu’à 100 personnes enregistrées", "Jusqu’à 30 groupes", "Thèmes de design exclusifs"], extra: { heading: "Lecture par cercle", body: "Comparez forces et rôles entre proches, collègues et amis, cercle par cercle." } },
+};
+
+export const tryCopy = Object.fromEntries((Object.keys(base) as Language[]).map(l => {
+  const b = base[l], p = premium[l];
+  return [l, { ...b, plans: { ...b.plans, "b2b-premium": { name: p.name, catch: p.catch, features: p.features, sample: [...b.plans.b2b.sample, p.extra] } } }];
+})) as Record<Language, TryCopy>;

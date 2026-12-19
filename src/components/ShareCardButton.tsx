@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Download, Image, Link2, Lock, MessageCircle, Send, Share2, Smartphone } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, Download, Image, Link2, Lock, MessageCircle, Send, Share2, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
-import { APP_SHARE_URL, privateShareText, shareSectionsOf, shareUi, snsIntentUrl, type SnsTarget } from "@/lib/share-content";
+import { APP_SHARE_URL, privateShareText, shareCardFiles, shareCopyText, shareSectionsOf, shareSummaryText, shareUi, snsIntentUrl, type SnsTarget } from "@/lib/share-content";
 import type { Language } from "@/lib/translations";
 import {
   cardCopy,
@@ -133,26 +133,28 @@ export default function ShareCardButton({
     pages.forEach((page, i) => { const a = document.createElement("a"); a.href = page.url; a.download = pages.length > 1 ? filename.replace(".png", `-${i + 1}.png`) : filename; a.click(); });
     setStatus(t.saved);
   };
-  const shareFiles = async () => {
-    if (!pages.length || sharing) return;
-    const files = pages.map((page, i) => new File([page.blob], filename.replace(".png", `-${i + 1}.png`), { type: "image/png" }));
-    if (!navigator.canShare?.({ files })) { save(); setStatus(ui.snsNote); return; }
+  const isApp = data?.kind === "app";
+  const pickedSections = available.filter((s) => chosen.includes(s.id));
+  // Reading shares carry the card image and its summary; only the app introduction carries the public link.
+  const summary = data ? (isApp ? `${data.title} ${ui.tagline}\n${link}` : shareSummaryText(data, pickedSections, includeName, t.hashtags)) : "";
+  const copyTextOf = () => (data ? shareCopyText(data, pickedSections, includeName) : "");
+  const shareFiles = async (target?: SnsTarget) => {
+    if (!pages.length || sharing || !data) return;
+    const files = pages.map((page, i) => new File([page.blob], pages.length > 1 ? filename.replace(".png", `-${i + 1}.png`) : filename, { type: "image/png" }));
     setSharing(true);
     try {
-      await navigator.share({ files, title: data?.title || t.description });
-      setStatus(t.shared);
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) setStatus(t.error);
+      // Rendered ahead of the tap, so the share sheet opens inside the user gesture (required by iOS Safari).
+      const outcome = await shareCardFiles(navigator, files, pageIndex, summary);
+      if (outcome === "all" || outcome === "one") { setStatus(t.shared); return; }
+      if (outcome === "aborted") return;
+      save();
+      if (target === "x" || target === "line") window.open(snsIntentUrl(target, isApp ? summary : shareSummaryText(data, pickedSections, includeName, t.hashtags, target === "x" ? 110 : 400)), "_blank", "noopener,noreferrer");
+      try { await navigator.clipboard.writeText(isApp ? summary : copyTextOf()); setStatus(ui.shareFallback); } catch { setStatus(ui.snsNote); }
     } finally {
       setSharing(false);
     }
   };
-  const sns = (target: SnsTarget) => {
-    if (target === "instagram" || target === "tiktok") { void shareFiles(); return; }
-    window.open(snsIntentUrl(target, link, data?.kind === "app" ? `${data.title} ${ui.tagline}` : t.hashtags), "_blank", "noopener,noreferrer");
-    if (data?.kind !== "app") save();
-  };
-  const copyLink = () => void navigator.clipboard.writeText(link).then(() => setStatus(ui.linkCopied)).catch(() => setStatus(t.error));
+  const copy = () => void navigator.clipboard.writeText(isApp ? link : copyTextOf()).then(() => setStatus(isApp ? ui.linkCopied : ui.textCopied)).catch(() => setStatus(t.error));
   const goPage = (i: number) => { setPageIndex(i); setUrl(pages[i]?.url ?? null); };
   const snsTargets: { id: SnsTarget; label: string; icon: typeof Send }[] = [
     { id: "instagram", label: "Instagram", icon: Smartphone },
@@ -266,14 +268,14 @@ export default function ShareCardButton({
                   <Download className="size-4" />
                   {ui.saveImage}
                 </Button>
-                <Button variant="outline" aria-expanded={snsOpen} onClick={() => setSnsOpen((v) => !v)} className="min-h-12">
+                <Button variant="outline" aria-expanded={snsOpen} disabled={!ready || sharing} onClick={() => { setSnsOpen(true); void shareFiles(); }} className="min-h-12">
                   <Share2 className="size-4" />
                   {ui.sns}
                 </Button>
                 {snsOpen && (
                   <div className="grid grid-cols-2 gap-2 animate-in fade-in slide-in-from-top-2 duration-300 sm:grid-cols-4">
                     {snsTargets.map(({ id, label: name, icon: Icon }) => (
-                      <Button key={id} variant="outline" disabled={!ready || sharing} onClick={() => sns(id)} className="min-h-11">
+                      <Button key={id} variant="outline" disabled={!ready || sharing} onClick={() => void shareFiles(id)} className="min-h-11">
                         <Icon className="size-4" />
                         {name}
                       </Button>
@@ -281,9 +283,9 @@ export default function ShareCardButton({
                     <p className="col-span-full text-xs leading-6 text-muted-foreground">{ui.snsNote}</p>
                   </div>
                 )}
-                <Button variant="outline" onClick={copyLink} className="min-h-12">
-                  <Link2 className="size-4" />
-                  {ui.copyLink}
+                <Button variant="outline" disabled={!isApp && !ready} onClick={copy} className="min-h-12">
+                  {isApp ? <Link2 className="size-4" /> : <Copy className="size-4" />}
+                  {isApp ? ui.copyLink : ui.copyText}
                 </Button>
               </div>
               {status && (

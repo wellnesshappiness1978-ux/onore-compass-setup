@@ -8,6 +8,7 @@ import type { Plan } from '@/lib/design-modes';
 import LanguageSelector from '@/components/LanguageSelector';
 import { useSiteLanguage } from '@/hooks/use-site-language';
 import { tryCopy } from '@/lib/try-copy';
+import { funnelCopy } from '@/lib/lp-funnel-copy';
 
 const title = 'プランお試し体験 | アゴルメンの羅針盤';
 const description = '無料・スタンダード・VIP・ファミリーの各プランで見える画面と機能の違いを、サンプルで体験できます。';
@@ -17,17 +18,13 @@ export const Route = createFileRoute('/try')({
   component: TryItOut,
 });
 
-type TrialPlan = Extract<Plan, 'free' | 'standard' | 'vip' | 'b2b'>;
-export const TRIAL_PLANS: { id: TrialPlan; name: string; catch: string; features: string[]; sample: { heading: string; body: string }[] }[] = [
-  { id: 'free', name: '無料', catch: 'まずは自分の核を知る', features: ['あなたの特性（多層診断の概要）', 'バースカラー1色', '今日の運勢の基本カード', '開運フード1品'], sample: [{ heading: '今日のひとこと', body: '強みは落ち着いた判断力。午前中に大切な連絡を済ませると流れに乗れます。' }] },
-  { id: 'standard', name: 'スタンダード', catch: '毎日の指針を細やかに', features: ['無料の全機能', 'バースカラー7色と曼陀羅アート', '開運フード3品と星音のBGM', '詳しい今日の運勢カード'], sample: [{ heading: '今日のひとこと', body: '強みは落ち着いた判断力。午前中に大切な連絡を済ませると流れに乗れます。' }, { heading: '今日の開運アクション', body: '机の上を一か所だけ整え、使う色はラッキーカラーの若草色を一点取り入れます。' }] },
-  { id: 'vip', name: 'VIP', catch: '深い相性と宇宙のアート', features: ['スタンダードの全機能', '相性の詳細レポート', 'コズミック・ジェネシス（誕生の星空アート）', '夜のリセット鑑定'], sample: [{ heading: '今日のひとこと', body: '強みは落ち着いた判断力。午前中に大切な連絡を済ませると流れに乗れます。' }, { heading: '相性の詳細', body: '相手は行動の速さが強み。あなたが方向を決め、相手が動く役割分担で関係が安定します。' }, { heading: '夜のリセット', body: '今日うまくいったことを一つ書き出し、明日の最初の一歩を決めてから休みます。' }] },
-  { id: 'b2b', name: 'ファミリー', catch: '大切な人と一緒に読む', features: ['VIPの全機能', 'ファミリー名簿とグループ診断', '相性マップと共同の方位・日取り', 'グループの運気アップフラワー'], sample: [{ heading: 'グループの強み', body: '互いの違いを補い合える組み合わせです。週に一度、それぞれの希望を一言ずつ共有すると調和が深まります。' }, { heading: '共同の吉日', body: '今月は第2週の週末が、家族で新しいことを始めるのに向いた日取りです。' }] },
-];
+type TrialPlan = Plan;
+export const TRIAL_PLANS: { id: TrialPlan }[] = [{ id: 'free' }, { id: 'standard' }, { id: 'vip' }, { id: 'b2b' }, { id: 'b2b-premium' }];
 
 function TryItOut() {
   const [language, setLanguage] = useSiteLanguage();
   const c = tryCopy[language];
+  const trial = funnelCopy[language];
   const [active, setActive] = useState<TrialPlan>('free');
   const plan = c.plans[active];
   const price = billingPlans.find(p => p.plan === active);
@@ -39,8 +36,8 @@ function TryItOut() {
       <p className="mt-6 text-xs tracking-[0.3em] text-primary">TRY IT OUT</p>
       <h1 className="mt-2 font-serif text-3xl text-primary sm:text-4xl">{c.title}</h1>
       <p className="mt-3 text-sm leading-7 text-muted-foreground">{c.intro}</p>
-      <div role="tablist" aria-label={c.tablist} className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {TRIAL_PLANS.map(p => <Button key={p.id} role="tab" aria-selected={p.id === active} variant={p.id === active ? 'default' : 'outline'} className={`min-h-11 font-bold ${p.id === active ? 'bg-primary text-primary-foreground opacity-100 hover:bg-primary' : ''}`} onClick={() => setActive(p.id)}>{c.plans[p.id].name}</Button>)}
+      <div role="tablist" aria-label={c.tablist} className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5">
+        {TRIAL_PLANS.map(p => <Button key={p.id} role="tab" aria-selected={p.id === active} variant={p.id === active ? 'default' : 'outline'} className={`h-auto min-h-11 whitespace-normal font-bold last:col-span-2 sm:last:col-span-1 ${p.id === active ? 'bg-primary text-primary-foreground opacity-100 hover:bg-primary' : ''}`} onClick={() => setActive(p.id)}>{c.plans[p.id].name}</Button>)}
       </div>
       <section role="tabpanel" aria-label={plan.name} className="mt-6 rounded-xl border border-primary/30 bg-card p-5 sm:p-7">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -52,9 +49,13 @@ function TryItOut() {
         <p className="mt-4 text-sm">{c.limits(Number.isFinite(consult) ? consult : null, PLAN_COMPATIBILITY_LIMITS[active])}</p>
         <h3 className="mt-6 flex items-center gap-2 font-serif text-lg text-primary"><Sparkles className="size-4" aria-hidden="true" />{c.sampleTitle}</h3>
         <div className="mt-3 space-y-3">{plan.sample.map(s => <article key={s.heading} className="rounded-lg border border-primary/25 bg-primary/5 p-4"><p className="text-xs text-primary">{s.heading}<span className="ml-2 text-muted-foreground">{c.sampleTag}</span></p><p className="mt-2 text-sm leading-7">{s.body}</p></article>)}</div>
-        {active !== 'b2b' && <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><Lock className="size-3.5" aria-hidden="true" />{c.lock}</p>}
+        {active !== 'b2b-premium' && <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><Lock className="size-3.5" aria-hidden="true" />{c.lock}</p>}
       </section>
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+      <Link to="/purchase" data-trial-offer className="mt-6 block rounded-lg border border-primary/35 bg-primary/5 px-4 py-3 text-center">
+        <span className="block text-sm font-semibold text-primary">{trial.secondary}</span>
+        <span className="mt-1 block text-xs text-muted-foreground">{trial.secondarySub}</span>
+      </Link>
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row">
         <Button asChild className="min-h-12 flex-1"><Link to="/app">{c.startFree}</Link></Button>
         <Button asChild variant="outline" className="min-h-12 flex-1"><Link to="/purchase">{c.purchase}</Link></Button>
       </div>
