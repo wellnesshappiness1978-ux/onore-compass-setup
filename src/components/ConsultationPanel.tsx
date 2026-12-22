@@ -310,6 +310,13 @@ export default function ConsultationPanel({
     clearError();
   };
   const busy = status === "submitted" || status === "streaming";
+  const hasConversation = messages.some((message) => message.role === "user");
+  const conversationCardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (hasConversation && window.matchMedia("(max-width: 767px)").matches) {
+      conversationCardRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }, [hasConversation, chatId]);
   const submitting = useRef(false);
 
   const submit = async (text: string) => {
@@ -363,7 +370,7 @@ export default function ConsultationPanel({
   };
 
   return (
-    <section className="mx-auto max-w-4xl pb-8" aria-label={t.title}>
+    <section className="consultation-layout mx-auto max-w-4xl pb-8" aria-label={t.title}>
       <div className="text-center">
         <img
           src={compassAvatar}
@@ -474,7 +481,7 @@ export default function ConsultationPanel({
         )}
       </div>
 
-      <div className="card-lux -mx-3 mt-4 flex h-[min(84dvh,880px)] min-h-[560px] sm:mx-0 sm:mt-5 sm:h-[min(76dvh,850px)] min-w-0 flex-col overflow-hidden rounded-lg">
+      <div ref={conversationCardRef} className="consultation-card card-lux -mx-3 mt-4 flex h-[min(84dvh,880px)] min-h-[560px] sm:mx-0 sm:mt-5 sm:h-[min(76dvh,850px)] min-w-0 flex-col overflow-hidden rounded-lg">
         <Conversation className="min-h-0">
           <ConversationContent className="gap-4 px-2.5 py-4 sm:gap-5 sm:px-6 sm:py-6">
             {messages.map((message) => (
@@ -582,10 +589,12 @@ export default function ConsultationPanel({
           <ConversationScrollButton className="border-primary/30 bg-card text-primary hover:bg-primary/10" />
         </Conversation>
 
-        <div className="min-w-0 border-t border-primary/15 bg-background/70 p-2 backdrop-blur-xl sm:p-4">
+        <div className="consultation-composer min-w-0 shrink-0 border-t border-primary/15 bg-background/70 p-2 backdrop-blur-xl sm:p-4">
+          <details key={`${chatId}-${hasConversation}`} open={!hasConversation} className="consultation-suggestions mb-2">
+            <summary className="cursor-pointer text-xs leading-6 text-primary">{t.quickLabel}</summary>
           <div
             aria-label={t.quickLabel}
-            className="mb-3 flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]"
+            className="mt-2 flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]"
           >
             {t.quickTopics.map((prompt, index) => (
               <Button
@@ -603,19 +612,21 @@ export default function ConsultationPanel({
               </Button>
             ))}
           </div>
+          </details>
           <PromptInput
             onSubmit={({ text }) => submit(text)}
             className="rounded-lg border-primary/30 bg-card/80 shadow-champagne"
           >
             <PromptInputTextarea
               ref={textareaRef}
+              rows={1}
               submitOnEnter={false}
               placeholder={t.placeholder}
               disabled={!ready || sendRemaining <= 0}
-              className="min-h-20 text-sm text-foreground placeholder:text-muted-foreground"
+              className="consultation-textarea min-h-10 max-h-[6.5rem] text-sm leading-5 text-foreground placeholder:text-muted-foreground"
             />
             <PromptInputFooter className="items-end justify-between gap-3 px-3 pb-2">
-              <span className="min-w-0 text-[10px] leading-4 text-muted-foreground">
+              <span className="min-w-0 text-[10px] leading-3 text-muted-foreground sm:leading-4">
                 {t.disclaimer}
               </span>
               <PromptInputSubmit

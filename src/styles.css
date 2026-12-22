@@ -1386,6 +1386,20 @@ html { scroll-padding-top: calc(var(--preview-bar-height) + var(--safe-top)); }
 #day-compass > section, #day-compass > div:not(.compass-wheel) { min-width: 0; max-width: 100%; }
 /* Fixed top bar: narrow screens fold into two balanced rows, wide screens one row.
    Heights, gaps and centering stay identical so both layouts keep the same symmetry. */
+/* Consultation alone reserves the fixed controls and bottom safe area. */
+@media (max-width: 767px) {
+  .consultation-layout {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+  .consultation-layout .consultation-card {
+    margin-inline: 0;
+    height: calc(100dvh - var(--preview-bar-height) - var(--header-safe-top) - 112px - 112px - env(safe-area-inset-bottom, 0px));
+    min-height: 0;
+    /* The document already reserves the fixed header in scroll-padding-top. */
+    scroll-margin-top: 6px;
+  }
+  .consultation-layout [role="log"] { overscroll-behavior-y: contain; }
+}
 .mobile-fixed-header { display: grid; top: var(--preview-bar-height); height: auto; min-height: calc(100px + var(--header-safe-top)); padding-top: var(--header-safe-top); grid-template-columns: minmax(40px,1fr) auto; grid-template-rows: 50px auto; gap: 6px; padding-bottom: 8px; align-items: center; }
 .mobile-fixed-header > .subject-goal-badge { grid-row: 2; grid-column: 1 / -1; width: min(680px, 100%); max-width: 100%; justify-self: center; }
 .mobile-fixed-header > button:first-child { grid-row: 1; grid-column: 1; justify-self: start; }
