@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { consultationAnchor, consultationAnswerFormat, consultationContext } from "./consultation-context";
 import { consultationHeadings } from "../consultation-card";
 import { PRECISION_MODELS } from "./precision-reading.server";
+import { consultationInstructions } from "./consultation.server";
+import { consultationRequestSchema } from "../consultation-request";
+import { bloomLine, bloomMonthSummary } from "./bloom-months";
 
 const profile = { nameKanji: "", nameKana: "", nameRomaji: "", birthDate: "1990-05-10", birthTime: "", birthTimeUnknown: true, birthPlace: "東京都", birthCity: "", bloodType: "A", siblingOrder: "", gender: "undisclosed" as const };
 
@@ -65,4 +68,48 @@ describe("consultation answer format", () => {
   it("keeps the realtime model on Neon", () => {
     expect(PRECISION_MODELS.realtime).toBe("google/gemini-4-neon");
   });
+  it("answers hesitation with root cause, move-or-settle grounds and two options, without changing lengths", () => {
+    const f = consultationAnswerFormat("ja");
+    for (const s of ["ROOT CAUSE", "MOVE OR SETTLE", "TWO OPTIONS AND A FIRST STEP", "BLOOM MONTHS AND WHEN TO MOVE", "Roughly 200–450 Japanese characters", "At most about 700 Japanese characters", "never estimate months yourself"]) expect(f).toContain(s);
+  });
 });
+
+describe("consultation instructions with calendar and bloom months", () => {
+  const person = { ...profile, birthTime: "" };
+  const message = (text: string) => [{ id: "1", role: "user", parts: [{ type: "text", text }] }];
+  const build = (extra: Record<string, unknown> = {}, text = "私の2027年の開花月はいつ？") => consultationInstructions(consultationRequestSchema.parse({ profile: person, language: "ja", day: "2026-12-22", messages: message(text), ...extra }), "2026-12-22").instructions;
+  it("adds one calendar block and the subject's own bloom months", () => {
+    const text = build();
+    expect(text.match(/\[今日の暦・時代背景\]/g)).toHaveLength(1);
+    expect(text).toContain("本日の節目 2026-12-22 冬至・一陽来復");
+    expect(text).toContain(`- あなた: ${bloomLine(bloomMonthSummary(person, 2027)!)}`);
+  });
+  it("answers a named milestone on another day", () => {
+    expect(consultationInstructions(consultationRequestSchema.parse({ profile: person, language: "ja", day: "2027-01-20", messages: message("立春から何が変わりますか") }), "2027-01-20").instructions).toContain("質問で触れられた節目 2027-02-04 立春");
+  });
+  it("uses the selected member's birth date, never the owner's", () => {
+    const member = { ...person, birthDate: "1962-11-03" };
+    const text = build({ profile: member, ownerProfile: person, targetLabel: "花子" });
+    expect(text).toContain(`- 花子: ${bloomLine(bloomMonthSummary(member, 2027)!)}`);
+    expect(text).not.toContain(`: ${bloomLine(bloomMonthSummary(person, 2027)!)}`);
+  });
+  it("gives every group member their own line and omits the owner's", () => {
+    const text = build({ group: { name: "G", members: [{ name: "太郎", birthDate: "1962-11-03" }, { name: "花子", birthDate: "2001-08-29" }] } });
+    expect(text).toContain(`- 太郎: ${bloomLine(bloomMonthSummary({ birthDate: "1962-11-03", birthTime: "", birthTimeUnknown: true }, 2027)!)}`);
+    expect(text).toContain("- 花子: ");
+    expect(text).not.toContain(`: ${bloomLine(bloomMonthSummary(person, 2027)!)}`);
+  });
+  it("keeps the added input small, also for a 101-person group", () => {
+    const added = (text: string) => { const from = text.indexOf("[今日の暦・時代背景]"), bloomAt = text.indexOf("年 開花月サマリー]"); const end = text.indexOf("\n", text.indexOf("\n- ", bloomAt)); return { from, bloomAt, size: text.slice(from).split("\nRules:")[0]!.length, end }; };
+    const self = build();
+    expect(added(self).from).toBeGreaterThan(0);
+    const calendar = self.slice(self.indexOf("[今日の暦・時代背景]"), self.indexOf("[2027年 開花月サマリー]"));
+    const bloom = self.slice(self.indexOf("[2027年 開花月サマリー]")).split("\n").slice(0, 2).join("\n");
+    expect(calendar.length + bloom.length).toBeLessThan(1700);
+    const big = build({ group: { name: "G", members: Array.from({ length: 101 }, (_, i) => ({ name: `メンバー${i}番`, birthDate: `19${60 + (i % 39)}-0${1 + (i % 9)}-1${i % 9}` })) } });
+    const bigBloom = big.slice(big.indexOf("[2027年 開花月サマリー]")).split("\n").slice(0, 2).join("\n");
+    expect(bigBloom).toContain("101人分集計");
+    expect(bigBloom.length).toBeLessThan(900);
+  });
+});
+

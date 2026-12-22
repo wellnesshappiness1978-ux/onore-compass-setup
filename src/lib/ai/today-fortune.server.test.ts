@@ -28,6 +28,7 @@ it('a terminal stream failure stops after one call',async()=>{
  const body=JSON.stringify(mocks.stream.mock.calls[0]?.[0].messages);
  expect(body).not.toContain('internal_reasoning');
  expect(body).toContain('[今日の接続]');
+ expect(body.match(/\[今日の暦・時代背景\] Date-level/g)).toHaveLength(1);expect(body).toContain("TODAY'S CALENDAR");
  expect(body).toContain('メンバー「甲」について語る');expect(body).toContain('メンバー「乙」について語る');
  expect((body.match(/\[収束シグナル\]/g)??[]).length).toBeGreaterThanOrEqual(3);
  expect(body).not.toContain('Symbolic reference only');

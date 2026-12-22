@@ -14,6 +14,7 @@ import { z } from 'zod';
 import { validateRecipeIdentities, canonicalRecipeDetails } from '../recipe-identity';
 import { deeperEssencePrompt } from '../deeper-essence';
 import { monthlyLuckySchema } from '../monthly-lucky';
+import { eraCalendarBlock } from './era-calendar-context';
 
 /** Shared directive tying each subject's crossAnalysis (convergence, inner/outer gap, focus memo) to today's computed values. */
 export function todayConnectionDirectives(isGroup: boolean) {
@@ -21,6 +22,7 @@ export function todayConnectionDirectives(isGroup: boolean) {
 ATTACK/PROTECT in every AI-written field: state directly what to put effort into today (the strength meeting today's rising values) and what need not be decided today (where the gap meets today's low values). Never a vague generalization.
 LIFE SCENES: translate into today's concrete moments — morning preparation, work messages, shopping choices, conversation with someone important — written as direct assertions (「仕事の連絡を返す前、あなたは〜」). Never use 「たとえば」, 「〜のように」, metaphors or hypothetical scenes.
 WHY IT FITS: for luckyColor, luckyWord, shopping, maintenance, every foods.why and monthly, warmly explain why it suits this person's mind and body rhythm today, from the strength, the gap and today's values — not a mere lucky-item introduction.
+TODAY'S CALENDAR: the [今日の暦・時代背景] block is the same for everyone on this date. Let it colour headline and insight (why this particular day carries this mood) and decision (what to advance, what to protect) in plain spoken words: on a milestone day make that milestone the day's backdrop, on an ordinary day use only one of rokuyo, solar term or moon phase. Join it to this subject's own values; never list calendar terms and never promise luck from the date.
 NO META COMMENTARY in the text: never write 「〜の象徴で」, 「象徴として」, 「参考値」, 「参考に」, 「〜として描かれます」, 「感じ方は経験や場面で変わります」, "reference model" or any disclaimer; the UI carries disclaimers.`;
 }
 export async function runReading(data: ReturnType<typeof todayFortuneRequestSchema.parse>, onPartial?: (value: unknown) => void, signal?: AbortSignal): Promise<TodayFortune> {
@@ -54,6 +56,7 @@ Freshness: vary sentence patterns and entry points (no metaphors or examples) ev
 Dates: write every date with Arabic numerals only (e.g. 2026年10月24日). NEVER use kanji numerals such as 十月二十四日 or 二〇二六年.
 
 PRE-CALCULATED DATA (exact, do not recalculate; today's biorhythm and directions are inside each context; unavailable items stay omitted):
+${eraCalendarBlock(day)}
 ${perMember}
 ${groupCtx}
 CALCULATED MONTHLY PER-MEMBER RHYTHMS (internal model; never describe it as a model or measurement in the text):

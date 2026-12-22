@@ -14,6 +14,18 @@ import { fengDirectionNames, mingGua } from "@/lib/feng-shui";
 import { supportiveWritingVoice } from "./writing-voice.ts";
 import { deeperEssencePrompt } from '../deeper-essence';
 import { consultationSettlement, consultationSucceeded } from '../consultation-accounting';
+import { eraCalendarBlock } from './era-calendar-context';
+import { bloomBlock } from './bloom-months';
+
+/** Text of the newest user message; used only for deterministic keyword lookups. */
+function latestQuestionText(messages: unknown[]): string {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i] as { role?: unknown; parts?: unknown } | null;
+    if (!m || m.role !== 'user' || !Array.isArray(m.parts)) continue;
+    return m.parts.map(p => (p && typeof p === 'object' && (p as { type?: unknown }).type === 'text' && typeof (p as { text?: unknown }).text === 'string' ? (p as { text: string }).text : '')).join('\n').slice(0, 2000);
+  }
+  return '';
+}
 
 
 import type { z } from "zod";
@@ -37,6 +49,11 @@ export function consultationInstructions(data: z.infer<typeof consultationReques
 ${coreLayersPrompt(computeCoreLayers(ownerProfile))}
 Compare only the available values for both people; missing birth time, birthplace, kana, romanized name and sibling order of the selected person must not be inherited or fabricated.`
     : "";
+  const question = latestQuestionText(data.messages);
+  const era = eraCalendarBlock(day, question);
+  // Next year's months until the calendar year turns; each line comes from that person's own birth data.
+  const bloomYear = Math.max(2027, Number(day.slice(0, 4)) + (day.slice(5) >= '10-01' ? 1 : 0));
+  const bloom = bloomBlock({ year: bloomYear, latestQuestion: question, group: group?.members, subject: group ? undefined : { label: ownerProfile ? targetLabel ?? 'selected member' : 'あなた', person: profile } });
   const anchor = consultationAnchor({ targetLabel, isSelf: !ownerProfile && !group, goal, relationshipType, relationship, group, bloodType: profile.bloodType, siblingOrder: profile.siblingOrder, birthPlace: profile.birthPlace, birthCity: profile.birthCity });
   const instructions = `${anchor}
 
@@ -51,6 +68,8 @@ ${goalDirective(goal)}` : ""}
 
 PRE-CALCULATED PARAMETERS (computed by the app — treat numbers as inputs, never treat their personality interpretation as verified facts, use exact numbers internally only, never recalculate or contradict them):
 ${params}
+${era}
+${bloom}
 ${ownerContext}
 ${groupContext ? `\n${groupContext}\nWhen a group is selected, the profile above is only the account owner's reference; center every answer on the group, its pairs and members by name.` : ""}
 
@@ -59,7 +78,7 @@ Rules:
 - When actions are part of the answer, phrase them as choices the user can try, not orders, with concrete timing (when + what).
 - NO PREAMBLE, NO REPETITION: never restate the person's basic traits, personality summary or background that was already explained earlier in this conversation, and never open with a generic profile recap. Go straight to the direct answer and analysis of the latest question. In follow-up turns, refer back briefly ("先ほどの〜を踏まえると") instead of re-explaining.
 - LENS CHOICE: choose the 1–3 computed layers (of the ~15 available: numerology, four pillars, astrology/planets, nine star ki, name analysis, birth color, biorhythm, lunar phase, sibling structure, deeper-essence sections, today's rhythm/direction etc.) that best fit the question's theme (love, work, money, family, health habits, timing, self-understanding), and deliberately switch to different lenses than those emphasized in your previous answers in this conversation. Vary sentence openings, structure inside sections and vocabulary; avoid template phrases repeated across answers, and match expression depth to the theme.
-- Ground the answer in the parameters above that fit the question (year questions: yearOutlook; today questions: today), and describe the result in plain words without listing parameter names or numbers. Avoid vague statements that could apply to anyone.
+- Ground the answer in the parameters above that fit the question (year questions: yearOutlook; which-month questions: the bloom-month summary; today questions: today and the date-level calendar block), and describe the result in plain words without listing parameter names or numbers. Avoid vague statements that could apply to anyone.
 - Anything unavailable stays omitted, never invented, including unavailable stars and name grids.
 - When the sibling field describes a composition (children count, birth order, older/younger brothers and sisters), use it as sibling-structure reference for communication and family-role patterns, as background context only. When a relationship type or free-text relation is supplied for a compared person or group member, tailor the advice concretely to that relationship (e.g. lover, fiancé(e), sibling, boss, subordinate, relative).
 - Answer the user's actual question; never substitute a personality reading for it.

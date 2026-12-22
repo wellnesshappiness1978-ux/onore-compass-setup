@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { readingCacheEpoch, writeReadingCache } from './reading-cache';
-import { todayFortuneSchema, normalizeFortune } from './today-fortune';
+import { todayFortuneSchema, normalizeFortune, TODAY_CACHE_PREFIX } from './today-fortune';
 import type { Language } from './translations';
 
 /** Restore completed private results only; this path never generates AI or consumes quota. */
@@ -13,7 +13,7 @@ export function restoreSessionReadings(client: QueryClient, rows: { local_key: s
       writeReadingCache(key, row.result);
       client.setQueryDefaults([key], { staleTime: Infinity, gcTime: Infinity });
       client.setQueryData([key], row.result);
-    } else if (key.startsWith('onore-today-ai:v12:')) {
+    } else if (key.startsWith(TODAY_CACHE_PREFIX)) {
       const parsed = todayFortuneSchema.safeParse(row.result);
       const language = key.split(':')[4];
       if (parsed.success && language && ['ja','en','zh-CN','zh-TW','ko','es','fr'].includes(language)) {

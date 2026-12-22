@@ -51,4 +51,4 @@ describe("today fortune", () => {
 });
 import { cacheKey as todayCacheKey } from './today-fortune';
 import { it as itV, expect as expectV } from 'vitest';
-itV('today cache uses version 12',()=>{expectV(todayCacheKey({subject:{key:'self'},day:'2026-12-09',language:'ja'})).toMatch(/^onore-today-ai:v12:/);});
+itV('today cache uses version 13',()=>{expectV(todayCacheKey({subject:{key:'self'},day:'2026-12-09',language:'ja'})).toMatch(/^onore-today-ai:v13:/);});

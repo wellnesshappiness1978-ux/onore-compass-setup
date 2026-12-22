@@ -33,7 +33,7 @@ describe('reading resilience', () => {
   });
   it('accepts only reading cache keys for server-side saving', () => {
     expect(acceptableCacheKey('onore-reading:v1:full')).toBe(true);
-    expect(acceptableCacheKey('onore-today-ai:v12:x')).toBe(true);
+    expect(acceptableCacheKey('onore-today-ai:v13:x')).toBe(true);
     expect(acceptableCacheKey('profiles')).toBe(false);
     expect(acceptableCacheKey(42)).toBe(false);
   });
