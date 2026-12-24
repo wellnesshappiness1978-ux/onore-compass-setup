@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { analyzeCompatibility, type PartnerInput } from "./compatibility-analysis";
+import { analyzeCompatibility, compatibilityResultNeedsReset, type PartnerInput } from "./compatibility-analysis";
 import { compatibilityReadingJa } from "./compatibility-reading-ja";
 import { readingThemes, relationshipKinds } from "./compatibility-context";
 
@@ -58,5 +59,54 @@ describe("three-section compatibility reading", () => {
   });
   it("responds to different calculated inputs rather than returning one fixed reading", () => {
     expect(analyzeCompatibility(owner, partner, "ja")?.sentences).not.toEqual(analyzeCompatibility(owner, { ...partner, birthDate: owner.birthDate, birthTime: owner.birthTime, birthPlace: owner.birthPlace }, "ja")?.sentences);
+  });
+});
+
+describe("Phase B preserves compatibility and exact subjects", () => {
+  it("keeps the previously calculated score and all three prose fields unchanged", () => {
+    const result = analyzeCompatibility(owner, partner, "ja")!;
+    expect(result.score).toBe(48);
+    expect(result.sentences.map(text => createHash("sha256").update(text).digest("hex"))).toEqual([
+      "6d27aeb3ef72e660afd2b16a19eee47bf43fa47c3538e8787b2288e7fcedf2c8",
+      "65f7208608410d17198b58a6fe91dff158399680c31ddd4c60813ce0d020afd4",
+      "5e0170125aee494e17a5d5ca1b4deb6b597bd57ed2cb051943839f3d42513d82",
+    ]);
+  });
+  it("uses the entered partner independently and never fills missing pair data", () => {
+    const other = { ...partner, birthDate: "1980-01-01" };
+    const original = analyzeCompatibility(owner, other, "ja")!.readingEvidence;
+    expect(original.contrasts[0]?.a).toEqual({ trait: "expression", methods: ["sun", "pillars", "zodiac"] });
+    expect(original.contrasts[0]?.b).toEqual({ trait: "steadiness", methods: ["sun", "zodiac", "animal"] });
+    expect(analyzeCompatibility(owner, { ...other, birthDate: "2000-08-15" }, "ja")!.readingEvidence).not.toEqual(original);
+    expect(analyzeCompatibility({ ...owner, birthDate: "1991-02-06" }, other, "ja")!.readingEvidence).not.toEqual(original);
+    expect(analyzeCompatibility(owner, { ...other, birthDate: "" }, "ja")).toBeNull();
+  });
+  it("swaps attribution with the actual two birth inputs in every language", () => {
+    const other = { ...partner, birthDate: "1980-01-01" };
+    const reverseOwner = { ...owner, name: other.name, birthDate: other.birthDate, birthTime: other.birthTime, birthTimeUnknown: true, nameRomaji: "", birthPlace: "", bloodType: "" };
+    const reversePartner = { ...partner, name: owner.name, birthDate: owner.birthDate, birthTime: owner.birthTime, birthPlace: owner.birthPlace, bloodType: "A" as const };
+    for (const lang of ["ja", "en", "zh-CN", "zh-TW", "ko", "es", "fr"] as const) {
+      const e = analyzeCompatibility(owner, other, lang)!.readingEvidence;
+      const swapped = analyzeCompatibility(reverseOwner, reversePartner, lang)!.readingEvidence;
+      expect(swapped.contrasts).toEqual(e.contrasts.map(x => ({ a: x.b, b: x.a })));
+      expect(swapped.overlaps).toEqual(e.overlaps.map(x => ({ trait: x.trait, a: x.b, b: x.a })));
+    }
+  });
+});
+
+
+describe('compatibility result presentation reset', () => {
+  it('keeps a completed manual result while usage or equal profile objects re-render', () => {
+    const key = JSON.stringify([owner, partner, 'ja']);
+    expect(compatibilityResultNeedsReset(key, JSON.stringify([{ ...owner }, { ...partner }, 'ja']), 'manual')).toBe(false);
+  });
+  it('clears a manual result when the selected person, birth input or language actually changes', () => {
+    const key = JSON.stringify([owner, partner, 'ja']);
+    expect(compatibilityResultNeedsReset(key, JSON.stringify([owner, { ...partner, birthDate: '2000-08-15' }, 'ja']), 'manual')).toBe(true);
+    expect(compatibilityResultNeedsReset(key, JSON.stringify([{ ...owner, birthDate: '1980-01-15' }, partner, 'ja']), 'manual')).toBe(true);
+    expect(compatibilityResultNeedsReset(key, JSON.stringify([owner, partner, 'en']), 'manual')).toBe(true);
+  });
+  it('does not reset the registered-member path through the manual-input effect', () => {
+    expect(compatibilityResultNeedsReset('old', 'new', 'members')).toBe(false);
   });
 });

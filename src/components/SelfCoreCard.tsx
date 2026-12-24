@@ -1,3 +1,5 @@
+import ReadingEvidenceCard from "./ReadingEvidenceCard";
+import { personalReadingEvidence } from "@/lib/reading-evidence";
 import ChunkedText from "@/components/ChunkedText";
 import { readingFallback } from "@/lib/reading-fallback";
 import { usePersonalReading } from "@/hooks/use-personal-reading";
@@ -64,6 +66,7 @@ export default function SelfCoreCard({ title, goal = "", profile, language, onDi
     readingClient.setQueryData(key, calculated);
     return calculated;
   }, [profileSignature, day, readingClient]);
+  const evidence = useMemo(() => personalReadingEvidence(localLayers), [localLayers]);
   const [cut, setCut] = useState(chars && chars.length >= 3 ? 2 : 1);
   const [saving, setSaving] = useState(false);
   // The short essence gets priority; the complete result starts after its first visible text.
@@ -106,6 +109,7 @@ export default function SelfCoreCard({ title, goal = "", profile, language, onDi
           <p className="flex items-center gap-2 text-sm text-primary"><Sparkles className="size-4" aria-hidden="true" />{traits.catchphrase}</p>
           <p className="mt-4 border-l-2 border-primary pl-4 font-serif text-2xl leading-relaxed text-gradient-gold sm:pl-6 sm:text-3xl">{top.catchphrase}</p>
         </section>}
+        <ReadingEvidenceCard evidence={evidence} language={language} />
         <section aria-label={traits.essence} className="my-5 py-2">
           <h3 className="font-serif text-xl text-primary">{traits.essence}</h3>
           <div className="mt-4 divide-y divide-primary/20">

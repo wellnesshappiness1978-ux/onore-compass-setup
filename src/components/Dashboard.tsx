@@ -1,3 +1,4 @@
+import ReadingEvidenceCard from "./ReadingEvidenceCard";
 import BirthplaceFields from "./BirthplaceFields";
 import { Link } from '@tanstack/react-router';
 import SiblingSelect from "./SiblingSelect";
@@ -44,7 +45,7 @@ import { canManageDebugPlan, getMyMembership } from "@/lib/membership.functions"
 import { canUse, planOrder, quickCompatibilityLimit } from "@/lib/plans";
 import { CLOUD_SYNC_EVENT } from '@/lib/account-sync';
 import { useDailyUsage } from "@/hooks/use-daily-usage";
-import { analyzeCompatibility, partnerSchema, type PartnerInput } from "@/lib/compatibility-analysis";
+import { analyzeCompatibility, compatibilityResultNeedsReset, partnerSchema, type PartnerInput } from "@/lib/compatibility-analysis";
 import { listTeamMembers } from "@/lib/team-members.functions";
 import { readPreviewMembers, MANUAL_CONSULT_EVENT, MANUAL_PARTNER_ID } from "@/lib/consultation-targets";
 import { personal } from "@/lib/day-compass";
@@ -235,7 +236,14 @@ function TorisetsuPanel({
   const todayDate = new Date();
   const rhythmYou = profile.birthDate ? Math.round(personal(profile.birthDate, todayDate).total) : null;
   const rhythmPartner = partnerSchema.safeParse(partnerInput).success ? Math.round(personal(partnerDate, todayDate).total) : null;
-  useEffect(() => { if (entryMode === "manual") setAnalyzed(false); }, [partnerName, partnerKana, partnerGender, partnerDate, partnerTime, partnerTimeUnknown, partnerPlace, partnerCity, partnerBlood, partnerSibling, relation, readingTheme, concern, profile, language, entryMode]);
+  // Presentation reset depends on input values, not re-renders while usage/result state settles.
+  const manualInputKey = JSON.stringify([partnerInput, relation, readingTheme, concern, profile, language, entryMode]);
+  const previousManualInput = useRef(manualInputKey);
+  useEffect(() => {
+    const reset = compatibilityResultNeedsReset(previousManualInput.current, manualInputKey, entryMode);
+    previousManualInput.current = manualInputKey;
+    if (reset) setAnalyzed(false);
+  }, [manualInputKey, entryMode]);
 
   const runAnalysis = async (inputs: { id?: string; name: string; input: PartnerInput; relationshipType?: string }[], saved = false, group = false) => {
     if (analyzing || !inputs.length) return;
@@ -538,6 +546,7 @@ function TorisetsuPanel({
               </article>}
               {groupResults.map(item => { const pair = deepAllowed ? splitGroupReading(item.reading.sentences[0]).pair : item.reading.dynamic; return <article key={item.id} className="rounded-lg border border-primary/25 p-4">
                 <h4 className="font-semibold text-primary">{item.name} · {item.reading.score}%</h4>
+                <ReadingEvidenceCard evidence={item.reading.readingEvidence} language={language} names={[profile.nameKanji || q.rhythmYou, item.name]} detailsAllowed={deepAllowed} />
                 {pair ? <p className="mt-2 whitespace-pre-line text-sm leading-7">{pair}</p> : <p className="mt-2 text-sm leading-7">{item.reading.elementPair}</p>}
               </article>; })}
               {deepAllowed && <p className="whitespace-pre-line text-sm leading-7">{groupResults[0]?.reading.sentences[2]}</p>}
@@ -567,6 +576,7 @@ function TorisetsuPanel({
                 </p>
                 <div className="mt-4 flex justify-center gap-3">{result.colors.map((color, j) => color && <span key={j} className="inline-flex items-center gap-2 text-xs text-muted-foreground"><span className="size-5 rounded-sm border border-border" style={{ backgroundColor: color }} />{color}</span>)}</div>
               </article>
+              <ReadingEvidenceCard evidence={result.readingEvidence} language={language} names={[profile.nameKanji || q.rhythmYou, partnerName || q.rhythmPartner]} detailsAllowed={deepAllowed} />
               {deepAllowed && <><article className="mt-4 rounded-lg border border-primary/25 bg-card/50 p-5 text-left sm:p-7">
                 <p className="text-[10px] uppercase tracking-[0.2em] text-primary/80">02 / 04 · {q.blocks[1]}</p>
                 <h4 className="mt-2 font-serif text-lg text-primary">{result.titles[0]}</h4>

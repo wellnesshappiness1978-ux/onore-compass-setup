@@ -1,3 +1,4 @@
+import { pairReadingEvidence } from "./reading-evidence";
 import { z } from "zod";
 import { compatibilityReadingJa } from "@/lib/compatibility-reading-ja";
 import { compatibilityContextCopy, resolveReadingTheme, type CompatibilityContext } from "./compatibility-context";
@@ -70,5 +71,10 @@ export function analyzeCompatibility(owner: Owner, input: PartnerInput, language
     namesAvailable: Boolean(a.name && b.name),
     sameBehavior: a.animal.core && b.animal.core ? a.animal.group === b.animal.group : null,
   }, context) : [w.points, `${w.oracle} ${compatibilityContextCopy[language].reflections[resolveReadingTheme(context)]}${context.concern?.trim() ? ` ${compatibilityContextCopy[language].focus}: ${context.concern.trim().slice(0, 80)}` : ""}`, w.advice];
-  return { score, titles: w.titles, sentences, evidence, colors: [colorsA?.main.code, colorsB?.main.code], note: `${w.missing} ${w.reference}`, dynamic, elementPair: `${dayElement(owner.birthDate)} × ${dayElement(partner.birthDate)}` };
+  return { readingEvidence: pairReadingEvidence(a, b), score, titles: w.titles, sentences, evidence, colors: [colorsA?.main.code, colorsB?.main.code], note: `${w.missing} ${w.reference}`, dynamic, elementPair: `${dayElement(owner.birthDate)} × ${dayElement(partner.birthDate)}` };
+}
+
+/** Presentation only: settling usage/results must not clear an unchanged manual reading. */
+export function compatibilityResultNeedsReset(previousInput: string, nextInput: string, entryMode: 'manual' | 'members'): boolean {
+  return entryMode === 'manual' && previousInput !== nextInput;
 }
