@@ -246,6 +246,13 @@
       "when": 1797658838873,
       "tag": "0034_add_profile_nickname",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1798524027037,
+      "tag": "0035_invitation_grant_survives_deadline",
+      "breakpoints": true
     }
   ]
 }
